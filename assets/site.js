@@ -56,7 +56,53 @@ if (initial.href !== location.href) {
   enableNavigation();
 }
 
+function enableCaseContents() {
+  const compact = matchMedia('(max-width: 850px)');
+  let menu;
+
+  function syncLayout() {
+    if (menu) menu.open = !compact.matches;
+  }
+
+  function dismiss(event) {
+    if (!compact.matches || !menu?.open) return;
+    if (!menu.contains(event.target) || (event.type === 'click' && event.target.closest('a[href]'))) {
+      menu.open = false;
+    }
+  }
+
+  compact.addEventListener('change', syncLayout);
+  window.addEventListener('popstate', syncLayout);
+  document.addEventListener('click', dismiss);
+  // A touch may focus the main landmark before its click reaches the selected link.
+  document.addEventListener('keyup', event => {
+    if (event.key === 'Tab') dismiss(event);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !compact.matches || !menu?.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus({ preventScroll: true });
+    event.preventDefault();
+  });
+
+  return function setCaseContents(main) {
+    menu = main.querySelector('.case-toc details');
+    if (!menu) return;
+    menu.closest('.case-toc').classList.add('compact-ready');
+    syncLayout();
+    menu.addEventListener('toggle', event => {
+      if (event.currentTarget !== menu || !compact.matches || !menu.open) return;
+      if (menu.querySelector('ol').getBoundingClientRect().bottom > document.documentElement.clientHeight) {
+        const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+        window.scrollBy({ top: menu.getBoundingClientRect().top - headerBottom, behavior: 'instant' });
+      }
+    });
+  };
+}
+
 function enableNavigation() {
+  const setCaseContents = enableCaseContents();
+  setCaseContents(document.querySelector('main'));
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
@@ -78,7 +124,13 @@ function enableNavigation() {
     if (fromHistory && positions.has(entry)) {
       window.scrollTo({ top: positions.get(entry), behavior: 'instant' });
     } else if (anchor) {
-      if (anchor.hasAttribute('tabindex')) anchor.focus({ preventScroll: true });
+      const heading = anchor.matches('.case-section') && anchor.querySelector('h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      } else if (anchor.hasAttribute('tabindex')) {
+        anchor.focus({ preventScroll: true });
+      }
       anchor.scrollIntoView({ behavior: 'instant' });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -122,6 +174,7 @@ function enableNavigation() {
       }
       document.querySelector('main').replaceWith(main);
       setUpCover(main);
+      setCaseContents(main);
       displayed = path;
       main.focus({ preventScroll: true });
       activateEntry(url, fromHistory);

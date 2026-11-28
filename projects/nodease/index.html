@@ -48,11 +48,14 @@
   <dl class="case-meta"><div><dt>유형과 담당</dt><dd>5인 팀 프로젝트 / 지식 통합과 RAG</dd></div><div><dt>작업 기간</dt><dd>2026.06–07 팀 개발과 후속 개선</dd></div><div><dt>주요 기술</dt><dd>Python, FastAPI, Celery, Redis, PostgreSQL</dd></div></dl>
   <section class="case-brief" aria-label="핵심 요약"><dl><div><dt>문제</dt><dd>문서 재처리 중 기존 자료가 사라질 위험, 순차 검색의 대기시간 누적</dd></div><div><dt>구현</dt><dd>새 버전 준비 후 검색 대상 교체, 최대 5개 동시 검색, 검색별 읽기 전용 DB 세션</dd></div><div><dt>검증</dt><dd>10개 조회 중앙값 203.3ms → 42.4ms. 각 검색에 20ms 합성 지연을 둔 로컬 20회 시험.</dd></div></dl></section>
   <div class="case-layout">
-    <aside class="case-toc" aria-label="이 글의 목차">
+    <nav class="case-toc" aria-label="이 글의 목차">
       <p>이 글의 내용</p>
-      <ol><li><a href="#overview"><span class="mono">01</span> &nbsp;프로젝트와 담당 범위</a></li><li><a href="#version"><span class="mono">02</span> &nbsp;실패해도 기존 자료 유지</a></li><li><a href="#retrieval"><span class="mono">03</span> &nbsp;여러 검색의 대기 줄이기</a></li><li><a href="#hierarchical"><span class="mono">04</span> &nbsp;계층형 검색 비교</a></li><li><a href="#sources"><span class="mono">05</span> &nbsp;근거와 남은 일</a></li></ol>
+      <details open>
+        <summary>이 글의 목차</summary>
+        <ol><li><a href="#overview"><span class="mono">01</span> &nbsp;프로젝트와 담당 범위</a></li><li><a href="#version"><span class="mono">02</span> &nbsp;실패해도 기존 자료 유지</a></li><li><a href="#retrieval"><span class="mono">03</span> &nbsp;여러 검색의 대기 줄이기</a></li><li><a href="#hierarchical"><span class="mono">04</span> &nbsp;계층형 검색 비교</a></li><li><a href="#sources"><span class="mono">05</span> &nbsp;근거와 남은 일</a></li></ol>
+      </details>
       <div class="toc-bottom">구현 방법과 시험 결과를<br>문제별로 정리했습니다.</div>
-    </aside>
+    </nav>
     <article class="case-content">
 <section class="case-section" id="overview"><span class="section-title-index">01 / 프로젝트</span><h2>팀에서 자주 하는 일을 하나의 흐름으로</h2><p>고객 문의를 예로 들면, AI 모델이 티켓의 성격을 판단한 뒤 승인 필요 여부에 따라 답변 초안을 쓰거나 승인 요청을 보냅니다. Nodease에서는 이런 흐름을 자연어로 만들거나 화면에서 노드를 연결해 편집하고 실행할 수 있습니다.</p>
 <figure class="project-figure" aria-labelledby="nodease-screen-caption">

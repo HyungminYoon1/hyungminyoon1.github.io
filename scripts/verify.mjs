@@ -118,8 +118,16 @@ for (const project of ['nodease', 'storeops', 'hmmwv']) {
   assert(link?.includes(`href="/projects/${project}/"`) && link.includes('<img ') && link.includes('class="project-description"'), `Image and description must open ${project}`);
   assert(project === 'storeops' ? card.includes('GitHub 저장소 비공개') && !card.includes('https://github.com/') : card.includes('https://github.com/'));
 
+  const study = content.get('projects/' + project + '/index.html');
+  const toc = study.match(/<nav class="case-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert(toc?.includes('<details open>') && toc.includes('<summary>이 글의 목차</summary>'), 'Missing accessible case contents: ' + project);
+  const destinations = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  const sections = [...study.matchAll(/<section class="case-section" id="([^"]+)"/g)].map(match => match[1]);
+  assert(sections.length > 0);
+  assert.deepEqual(destinations, sections, 'Contents must reach each section in reading order: ' + project);
+
   // Link crawlers read the initial HTML, including image URLs carried in content attributes.
-  const head = content.get('projects/' + project + '/index.html').split('</head>')[0];
+  const head = study.split('</head>')[0];
   const preview = new Map();
   for (const [, key, value] of head.matchAll(/<meta property="(og:[\w:]+)" content="([^"]*)"/g)) {
     assert(!preview.has(key), 'Duplicate ' + key + ' in ' + project);
