@@ -17,5 +17,6 @@ export const publicFiles = Object.freeze([
   ...publicImagePaths,
   'evidence/storeops-summary.json',
   'robots.txt',
+  'sitemap.xml',
   '.nojekyll',
 ]);

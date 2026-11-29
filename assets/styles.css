@@ -154,7 +154,7 @@ main:focus { outline: none; }
 [data-project="nodease"] .project-preview img { transform: scale(1.85); transform-origin: 64% 52%; }
 [data-project="storeops"] .project-preview img { object-position: center bottom; transform: scale(1.15); transform-origin: 85% 100%; }
 .project-copy { min-width: 0; align-self: center; padding: 6px clamp(4px, 2vw, 28px) 6px 0; }
-.project-copy h3 { font-size: clamp(25px, 2.4vw, 33px); line-height: 1.25; margin: 0 0 12px; }
+.project-copy h2 { font-size: clamp(25px, 2.4vw, 33px); line-height: 1.25; margin: 0 0 12px; }
 .project-purpose { margin: 0 0 8px; font-size: clamp(16px, 1.45vw, 20px); font-weight: 650; line-height: 1.55; letter-spacing: -.025em; word-break: keep-all; }
 .project-description { max-width: 54ch; margin: 0; font-size: 15px; line-height: 1.85; color: #495466; word-break: keep-all; }
 .project-read { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--project-accent); font-size: 14px; font-weight: 650; }
@@ -395,7 +395,7 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
   .about-note { gap: 6px; margin-top: 32px; }
   .project-summary { grid-template-columns: minmax(0,1fr); gap: 17px; padding: 14px; }
   .project-copy { padding: 0 4px 5px; }
-  .project-copy h3 { margin-bottom: 8px; }
+  .project-copy h2 { margin-bottom: 8px; }
   .project-source { padding: 8px 14px; }
   .project-role, .project-source .repo-private { font-size: 12px; }
   .research-figures { grid-template-columns: 1fr; gap: 18px; }
