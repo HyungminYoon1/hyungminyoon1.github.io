@@ -45,8 +45,23 @@
     <p class="lead">Nodease에서는 문의 분류, 문서 검색, 답변 작성 같은 단계를 노드로 이어 업무 흐름을 만듭니다. 다섯 명이 함께 만든 서비스에서 저는 문서를 검색할 수 있게 정리하고, 권한에 맞는 자료를 찾아주는 부분을 맡았습니다.</p>
     <div class="repo-access"><a class="repo-link" href="https://github.com/nodease/mbased" target="_blank" rel="noopener noreferrer" aria-label="Nodease GitHub 저장소 (새 탭)">GitHub 저장소 <span aria-hidden="true">↗</span></a></div>
   </div>
+  <section class="case-brief" aria-label="핵심 요약">
+    <dl>
+      <div>
+        <dt>개발 목표</dt>
+        <dd>문서 갱신 중에도 기존 자료를 검색할 수 있게 하고, 여러 지식베이스를 조회할 때의 대기를 줄입니다.</dd>
+      </div>
+      <div>
+        <dt>기대 효과</dt>
+        <dd>팀원이 문서 갱신 중에도 문의에 대응하고, 여러 자료를 참고하는 답변 초안을 더 빨리 받을 수 있습니다.</dd>
+      </div>
+      <div>
+        <dt>검증 결과</dt>
+        <dd>검색마다 20ms의 합성 지연을 둔 로컬 시험(20회)에서 지식베이스 10개 조회 중앙값은 <strong>순차 203.3ms, 동시 42.4ms</strong>였습니다.</dd>
+      </div>
+    </dl>
+  </section>
   <dl class="case-meta"><div><dt>유형과 담당</dt><dd>5인 팀 프로젝트 / 지식 통합과 RAG</dd></div><div><dt>작업 기간</dt><dd>2026.06–07 팀 개발과 후속 개선</dd></div><div><dt>주요 기술</dt><dd>Python, FastAPI, Celery, Redis, PostgreSQL</dd></div></dl>
-  <section class="case-brief" aria-label="핵심 요약"><dl><div><dt>문제</dt><dd>문서 재처리 중 기존 자료가 사라질 위험, 순차 검색의 대기시간 누적</dd></div><div><dt>구현</dt><dd>새 버전 준비 후 검색 대상 교체, 최대 5개 동시 검색, 검색별 읽기 전용 DB 세션</dd></div><div><dt>검증</dt><dd>10개 조회 중앙값 203.3ms → 42.4ms. 각 검색에 20ms 합성 지연을 둔 로컬 20회 시험.</dd></div></dl></section>
   <div class="case-layout">
     <nav class="case-toc" aria-label="이 글의 목차">
       <p>이 글의 내용</p>

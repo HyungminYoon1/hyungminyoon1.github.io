@@ -45,8 +45,23 @@
     <p class="lead">험비 정비교범을 읽은 작은 언어 모델이 같은 질문에 어떻게 답하는지 알아봤습니다. 원문이 뒷받침하는 설명이 늘었는지와, 질문에 꼭 필요한 내용이 빠졌는지를 따로 비교했습니다.</p>
     <div class="repo-access"><a class="repo-link" href="https://github.com/HyungminYoon1/hmmwv-rag-experiment" target="_blank" rel="noopener noreferrer" aria-label="험비 교범 RAG GitHub 저장소 (새 탭)">GitHub 저장소 <span aria-hidden="true">↗</span></a></div>
   </div>
+  <section class="case-brief" aria-label="핵심 요약">
+    <dl>
+      <div>
+        <dt>개발 목표</dt>
+        <dd>같은 모델과 질문으로 교범 검색 자료를 제공했을 때, 근거 없는 설명과 필수 내용 누락이 줄어드는지 확인합니다.</dd>
+      </div>
+      <div>
+        <dt>기대 효과</dt>
+        <dd>교범의 관련 대목과 AI 답변을 대조해 설명의 근거와 추가로 확인할 조건을 찾기 쉬워집니다.</dd>
+      </div>
+      <div>
+        <dt>검증 결과</dt>
+        <dd>주 분석 47문항의 기존 답변을 공통 기준으로 사후 AI 평가한 결과, 근거 지지율은 <strong>단독 모델 24.5%, RAG 86.3%</strong>였습니다.</dd>
+      </div>
+    </dl>
+  </section>
   <dl class="case-meta"><div><dt>유형과 역할</dt><dd>개인 연구 / 전처리, 검색, 생성과 평가 구성</dd></div><div><dt>비교 조건</dt><dd>같은 Qwen 모델과 공통 프롬프트</dd></div><div><dt>주요 기술</dt><dd>Qwen3-4B, BGE-M3, FAISS, Ollama, Python</dd></div></dl>
-  <section class="case-brief" aria-label="핵심 요약"><dl><div><dt>연구 질문</dt><dd>교범 검색 결과를 제공하면 근거 없는 답변과 필수 내용 누락이 줄어드는가</dd></div><div><dt>비교 방법</dt><dd>같은 Qwen 모델과 공통 프롬프트, 단독 모델과 RAG 두 조건</dd></div><div><dt>결과</dt><dd>근거 지지율 24.5% → 86.3%. 주 분석 47문항, 고정 답변을 공통 기준으로 사후 AI 검토.</dd></div></dl></section>
   <div class="case-layout">
     <nav class="case-toc" aria-label="이 글의 목차">
       <p>이 글의 내용</p>
