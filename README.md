@@ -24,7 +24,12 @@
 
 [실험 과정과 결과](https://hyungminyoon1.github.io/projects/hmmwv/) · [코드와 실험 자료](https://github.com/HyungminYoon1/hmmwv-rag-experiment)
 
-## 학습 기록과 WEB LAB
+### WEB LAB · AI 프로토타입 실험실
 
-- [AI Helpdesk 개발 노트](https://hyungminyoon1.github.io/learning/)에는 Java와 Spring으로 문의 처리 서비스를 만들며 배운 AI 답변 평가와 배포 후 복구 방법을 정리했습니다.
-- [WEB LAB](https://hyungminyoon1.github.io/web-lab/)은 브라우저에서 써 볼 수 있는 게임과 실험, 학습·창작 도구를 모은 곳입니다. 논리 회로를 만들거나 같은 지도에서 길찾기 알고리즘을 비교해 볼 수 있습니다.
+관심 있는 아이디어를 빠르게 시험해 보고 싶을 때 AI를 통해 작은 웹앱으로 구현합니다. 프로토타입이 나오면 여러 기능을 시험해 보고, 예상과 다르게 동작하거나 더 시도해 보고 싶은 부분을 업데이트하여 동작하고 사용 가능한 앱을 만듭니다.
+
+[실험 과정과 수정 사례](https://hyungminyoon1.github.io/projects/web-lab/) · [WEB LAB 열기](https://hyungminyoon1.github.io/web-lab/) · [소스 코드](https://github.com/HyungminYoon1/web-lab)
+
+## 학습 기록
+
+[AI Helpdesk 개발 노트](https://hyungminyoon1.github.io/learning/)에는 Java와 Spring으로 문의 처리 서비스를 만들며 배운 AI 답변 평가와 배포 후 복구 방법을 정리했습니다.

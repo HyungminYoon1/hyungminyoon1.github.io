@@ -1,5 +1,5 @@
 // Each view is also an ordinary static page for direct visits and links.
-const routes = new Set(['/', '/about/', '/projects/', '/learning/', '/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/']);
+const routes = new Set(['/', '/about/', '/projects/', '/learning/', '/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/', '/projects/web-lab/']);
 const previousSections = new Map([
   ['#intro', '/about/'], ['#projects', '/projects/'], ['#cases', '/projects/'],
   ['#learning', '/learning/'], ['#approach', '/about/#approach'],

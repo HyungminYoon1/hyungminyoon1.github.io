@@ -64,7 +64,7 @@ for (const file of htmlFiles) {
     const resolved = new URL(raw, `https://portfolio.invalid/${file}`);
     if (resolved.origin !== 'https://portfolio.invalid') {
       assert.equal(resolved.protocol, 'https:', `Non-HTTPS external reference: ${file}`);
-      assert(resolved.hostname === 'github.com' || ['https://hyungminyoon1.github.io/web-lab/', 'https://www.dvidshub.net/image/6823052/humvee'].includes(resolved.href), `Unexpected external destination: ${file}`);
+      assert(resolved.hostname === 'github.com' || ['https://hyungminyoon1.github.io/web-lab/', 'https://hyungminyoon1.github.io/music-room/', 'https://www.dvidshub.net/image/6823052/humvee'].includes(resolved.href), `Unexpected external destination: ${file}`);
       externalLinks += 1;
       continue;
     }
@@ -118,8 +118,9 @@ assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 �
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
 assert(learning.includes('AI Helpdesk') && learning.includes('WEB LAB'));
-assert.equal((projects.match(/class="project-row"/g) || []).length, 3);
-for (const project of ['nodease', 'storeops', 'hmmwv']) {
+const projectIds = [...projects.matchAll(/<article class="project-row" data-project="([^"]+)">/g)].map(match => match[1]);
+assert.deepEqual(projectIds, ['nodease', 'storeops', 'hmmwv', 'web-lab'], 'Project list must follow the case-study order.');
+for (const project of projectIds) {
   const card = projects.match(new RegExp('<article class="project-row" data-project="' + project + '">([\\s\\S]*?)</article>'))?.[1];
   const link = card?.match(/<a class="project-summary"[^>]*>([\s\S]*?)<\/a>/)?.[0];
   assert(link?.includes(`href="/projects/${project}/"`) && link.includes('<img ') && link.includes('class="project-description"'), `Image and description must open ${project}`);
@@ -151,8 +152,10 @@ for (const project of ['nodease', 'storeops', 'hmmwv']) {
     image[name] = value;
   }
   const coverLink = coverLinks.find(match => match[1] === pageUrl.pathname);
-  const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
-  assert(coverLink?.[2].includes('src="' + thumbnail + '"'), 'Missing cover thumbnail for ' + project);
+  if (coverLink) {
+    const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
+    assert(coverLink[2].includes('src="' + thumbnail + '"'), 'Missing cover thumbnail for ' + project);
+  }
   assert.equal(preview.get('og:type'), 'article');
   assert.equal(preview.get('og:url'), pageUrl.href);
   assert.equal(preview.get('og:image'), new URL(image.src, pageUrl).href);

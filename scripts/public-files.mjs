@@ -8,6 +8,7 @@ export const publicFiles = Object.freeze([
   'projects/nodease/index.html',
   'projects/storeops/index.html',
   'projects/hmmwv/index.html',
+  'projects/web-lab/index.html',
   'assets/styles.css',
   'assets/site.js',
   'assets/cover-motion.js',
