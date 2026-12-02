@@ -90,7 +90,7 @@ assert(home.includes('<h1 class="cover-title"><span class="sr-only">윤형민의
 const coverNav = home.match(/<nav\b[^>]*aria-label="대표 프로젝트"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert(coverNav, 'Missing featured-project navigation on the cover');
 const coverLinks = [...coverNav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-assert.deepEqual(coverLinks.map(match => match[1]), ['/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/']);
+assert.deepEqual(coverLinks.map(match => match[1]), ['/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/', '/projects/web-lab/']);
 assert(home.includes('<span>윤형민</span></a>') && home.includes('class="motion-control"'));
 assert(home.includes('src="/assets/flow-sculpture.webp"') && home.includes('srcset="/assets/flow-sculpture-portrait.webp"'));
 // A tile represents a short stretch of one fiber. Check the atlas and its
