@@ -5,18 +5,18 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AI로 작은 웹앱을 구현하고 기능을 시험하는 개인 실험실입니다. 작곡실에 MIDI 가져오기를 추가한 과정에서 제가 요청한 수정과 그 결과를 소개합니다.">
+  <meta name="description" content="관심 있는 주제를 AI로 빠르게 구현하고 직접 써 보며 다듬는 개인 실험실입니다. 학습·게임·실험·창작 앱에서 무엇을 해 볼 수 있는지 소개합니다.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="윤형민 개발 포트폴리오">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:url" content="https://hyungminyoon1.github.io/projects/web-lab/">
   <meta property="og:title" content="WEB LAB · AI 프로토타입 실험실">
-  <meta property="og:description" content="AI로 작은 웹앱을 구현하고 기능을 시험하는 개인 실험실입니다. 작곡실에 MIDI 가져오기를 추가한 과정에서 제가 요청한 수정과 그 결과를 소개합니다.">
-  <meta property="og:image" content="https://hyungminyoon1.github.io/assets/web-lab-gallery.png">
+  <meta property="og:description" content="관심 있는 주제를 AI로 빠르게 구현하고 직접 써 보며 다듬는 개인 실험실입니다. 학습·게임·실험·창작 앱에서 무엇을 해 볼 수 있는지 소개합니다.">
+  <meta property="og:image" content="https://hyungminyoon1.github.io/assets/web-lab-overview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1360">
-  <meta property="og:image:height" content="840">
-  <meta property="og:image:alt" content="WEB LAB에서 창작을 선택해 그림 공방, 작곡실, 3D 조각 공방을 모아 본 화면">
+  <meta property="og:image:height" content="1130">
+  <meta property="og:image:alt" content="전체 분류가 선택된 WEB LAB 갤러리와 분야별 앱 수, 인터넷보안·정보처리기사 학습실과 그림 공방의 미리보기">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#10151e">
   <title>WEB LAB · AI 프로토타입 실험실 | 개발 포트폴리오</title>
@@ -49,8 +49,8 @@
     </div>
   </div>
   <dl class="case-meta">
-    <div><dt>제가 맡은 일</dt><dd>주제 선택, 기능 시험, 수정 요청</dd></div>
-    <div><dt>AI가 맡은 일</dt><dd>웹앱 구현과 요청한 기능 수정</dd></div>
+    <div><dt>담당 역할</dt><dd>실험 주제 선정, 기능 테스트, 수정 요청</dd></div>
+    <div><dt>AI 활용 범위</dt><dd>프로토타입 구현과 수정 사항 반영</dd></div>
     <div><dt>공개 방식</dt><dd>갤러리와 각 웹앱을 독립 저장소에서 배포</dd></div>
   </dl>
   <div class="case-layout">
@@ -59,32 +59,31 @@
       <details open>
         <summary>이 글의 목차</summary>
         <ol>
-          <li><a href="#gallery">실험실 둘러보기</a></li>
-          <li><a href="#midi">작곡실에 요청한 기능</a></li>
+          <li><a href="#gallery">갤러리에 모은 앱</a></li>
+          <li><a href="#testing">기능 테스트</a></li>
         </ol>
       </details>
     </nav>
     <article class="case-content">
       <section class="case-section" id="gallery">
-        <h2>지도에서 길을 찾고, 악기를 바꿔 연주하기</h2>
-        <p>‘길찾기 알고리즘 경주’에서는 지도를 고친 뒤 네 가지 알고리즘이 어느 칸을 거쳐 가는지 비교할 수 있습니다. ‘작곡실’에서는 같은 멜로디를 서로 다른 악기로 들어볼 수 있습니다. 갤러리에서 관심 있는 앱을 골라 실행하거나 소스 코드를 열어볼 수 있습니다.</p>
+        <h2>갤러리에서 해 볼 수 있는 일</h2>
+        <p>현재 WEB LAB에는 네 분야의 웹앱 21개가 있습니다. 관심 있는 분야를 고르거나 검색어를 입력해 브라우저에서 바로 실행할 수 있습니다.</p>
+        <dl class="metric-definitions lab-categories">
+          <div><dt>학습 · 7개</dt><dd>인터넷보안과 정보처리기사 실기 문제를 풀고 오답을 복습합니다. 지도를 직접 편집해 길찾기 알고리즘을 비교하는 앱도 있습니다.</dd></div>
+          <div><dt>게임 · 6개</dt><dd>거울을 돌려 목표까지 빛을 보내거나, 컨베이어를 배치해 마감 전에 주문을 출고하는 퍼즐을 즐길 수 있습니다.</dd></div>
+          <div><dt>실험 · 5개</dt><dd>차량 사이의 거리를 바꿔 정체를 관찰하거나, 이미지 필터의 적용 순서를 바꿔 결과를 비교합니다.</dd></div>
+          <div><dt>창작 · 3개</dt><dd>그림을 그리고 음악을 편집하거나 3D 모형을 조각합니다. 완성한 작업은 파일로 저장할 수 있습니다.</dd></div>
+        </dl>
         <figure class="project-figure" aria-labelledby="web-lab-gallery-caption">
-          <a class="figure-image" href="/assets/web-lab-gallery.png" aria-label="WEB LAB 갤러리 화면 크게 보기"><img src="/assets/web-lab-gallery.png" width="1360" height="840" alt="WEB LAB에서 창작을 선택해 그림 공방, 작곡실, 3D 조각 공방을 모아 본 화면" loading="lazy" decoding="async"></a>
-          <figcaption id="web-lab-gallery-caption">‘창작’을 선택하면 그림 공방, 작곡실, 3D 조각 공방의 실제 화면을 나란히 볼 수 있습니다.</figcaption>
+          <a class="figure-image" href="/assets/web-lab-overview.png" aria-label="WEB LAB 전체 갤러리 화면 크게 보기"><img src="/assets/web-lab-overview.png" width="1360" height="1130" alt="전체 분류가 선택된 WEB LAB 갤러리와 분야별 앱 수, 인터넷보안·정보처리기사 학습실과 그림 공방의 미리보기" loading="lazy" decoding="async"></a>
+          <figcaption id="web-lab-gallery-caption">전체 목록에서는 앱의 실제 화면과 난이도를 살펴보고, 각 앱이나 소스 코드를 열 수 있습니다.</figcaption>
         </figure>
       </section>
-      <section class="case-section" id="midi">
-        <h2>작곡실에서 기존 곡도 편집하려면</h2>
-        <p>처음 작곡실에서는 음표를 입력해 곡을 만들고 MIDI 파일로 저장할 수 있었습니다. MIDI는 음의 높이와 길이, 악기 같은 연주 정보를 담는 파일입니다.</p>
-        <p>제가 AI에 추가로 요청한 기능은 기존 MIDI 파일에서 원하는 파트만 가져와 악기와 음표를 바꾸고 다시 저장하는 것이었습니다. 곡 중간에 바뀌는 템포와 박자도 유지하도록 했습니다.</p>
-        <figure class="project-figure" aria-labelledby="web-lab-midi-caption">
-          <a class="figure-image" href="/assets/web-lab-midi.png" aria-label="작곡실의 MIDI 트랙 선택 화면 크게 보기"><img src="/assets/web-lab-midi.png" width="740" height="444" alt="예제 곡의 피아노와 바이올린 중 가져올 파트를 선택하는 작곡실 화면" loading="lazy" decoding="async"></a>
-          <figcaption id="web-lab-midi-caption">두 파트가 있는 예제 곡입니다. 여기서 피아노만 골라 저장한 MIDI 파일을 다시 열면 피아노 파트 하나가 나타납니다.</figcaption>
-        </figure>
-        <div class="repo-access">
-          <a class="repo-link" href="https://hyungminyoon1.github.io/music-room/" target="_blank" rel="noopener noreferrer">작곡실 열기 <span aria-hidden="true">↗</span></a>
-          <a class="repo-link" href="https://github.com/HyungminYoon1/music-room/commit/220506109c7fcbf9164ca484c05ebd050077862d" target="_blank" rel="noopener noreferrer">MIDI 가져오기 변경 기록 <span aria-hidden="true">↗</span></a>
-        </div>
+      <section class="case-section" id="testing">
+        <h2>앱을 써 보며 확인하는 것</h2>
+        <p>문제를 풀거나 한 단계를 마치면 해당 앱이 진행 기록을 브라우저에 저장합니다. 앱을 닫았다가 같은 브라우저에서 다시 열어도 이전 진도가 남습니다.</p>
+        <p>인터넷보안 학습실과 정보처리기사 실기 학습실에는 WEB LAB 계정 인증과 동기화 기능도 적용했습니다. 로그인해 동기화를 선택하면 각 학습실의 기록이 계정에 따로 보관되어 다른 기기에서도 이어서 공부할 수 있습니다.</p>
+        <p>실험 도구에서는 조건을 바꾼 뒤 처음 결과와 비교할 수 있는지 살펴봅니다. 예를 들어 정체 연구소에서는 차량 속도와 차간 거리 설정을 저장해 다시 실행하고, 같은 시간 동안 구간을 통과한 차량 수를 비교할 수 있습니다.</p>
       </section>
       <nav class="case-bottom" aria-label="프로젝트 이동"><a href="/projects/">← 전체 프로젝트</a><a href="/projects/nodease/">Nodease 사례 →</a></nav>
     </article>

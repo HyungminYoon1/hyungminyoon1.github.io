@@ -28,7 +28,7 @@
 
 관심 있는 아이디어를 빠르게 시험해 보고 싶을 때 AI를 통해 작은 웹앱으로 구현합니다. 프로토타입이 나오면 여러 기능을 시험해 보고, 예상과 다르게 동작하거나 더 시도해 보고 싶은 부분을 업데이트하여 동작하고 사용 가능한 앱을 만듭니다.
 
-[실험 과정과 수정 사례](https://hyungminyoon1.github.io/projects/web-lab/) · [WEB LAB 열기](https://hyungminyoon1.github.io/web-lab/) · [소스 코드](https://github.com/HyungminYoon1/web-lab)
+[갤러리 구성과 기능 테스트](https://hyungminyoon1.github.io/projects/web-lab/) · [WEB LAB 열기](https://hyungminyoon1.github.io/web-lab/) · [소스 코드](https://github.com/HyungminYoon1/web-lab)
 
 ## 학습 기록
 

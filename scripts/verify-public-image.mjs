@@ -20,15 +20,17 @@ const reviewed = new Map([
   ['assets/storeops-approval-thumb.webp', [480, 293, 'a225bab27dc4fb8e213433678b93dca3228c93517299a9a6bd2310f8222c4ce9']],
   ['assets/hmmwv-vehicle.png', [818, 499, '6f826b7777d8678ba851cf147a4158a0695044b863f79a1531369e3656cfe22e']],
   ['assets/hmmwv-vehicle-thumb.webp', [480, 293, '4ea83734441530cd104b3699aed9c82498c89891a19c30b0c550f2a2d0b8e611']],
-  ['assets/web-lab-gallery.png', [1360, 840, 'd8c8acdb50f2ee838d61cf1865156624e1900391ec8da8ed34ea89c9cf7f3d9f']],
-  ['assets/web-lab-gallery-thumb.webp', [480, 296, 'dd22db94f437c7e5ccd94ed664ecc6183f0da4d5237db68484b1c87fb207ff54']],
-  ['assets/web-lab-midi.png', [740, 444, '69f20bb68fccb6d2982241df0b1efd7eac838a0c1ab1acb91b0a0683dc435c69']],
+  ['assets/web-lab-overview.png', [1360, 1130, 'bebb4aa3e66e80aed115d75557ceb322cf3b46bcf6fa125320e9e94773f5ff07']],
+  ['assets/web-lab-overview-thumb.webp', [480, 399, '6d544015b63198d3ab9e36bb78f762fec7c02100e73ccfe2f637dda8f2441460']],
   ['assets/hmmwv-manual-cover.png', [918, 1188, '90b603ebaedecd7145e56e8c57e379f400f1fefd82ba6cc2b4a296172c169e1f']],
 ]);
 export const publicImagePaths = Object.freeze([...reviewed.keys()]);
 
 // These files occur only in earlier releases and retain their original digests.
 const retiredImages = new Map([
+  ['assets/web-lab-gallery.png', [1360, 840, 'd8c8acdb50f2ee838d61cf1865156624e1900391ec8da8ed34ea89c9cf7f3d9f']],
+  ['assets/web-lab-gallery-thumb.webp', [480, 296, 'dd22db94f437c7e5ccd94ed664ecc6183f0da4d5237db68484b1c87fb207ff54']],
+  ['assets/web-lab-midi.png', [740, 444, '69f20bb68fccb6d2982241df0b1efd7eac838a0c1ab1acb91b0a0683dc435c69']],
   ['assets/workbench.webp', [1672, 941, '0264b636df67ca483dbe1049277c44217c1ede0b12883075b5303c8007376ec7']],
   ['assets/workbench-mobile.webp', [600, 941, '788012050e45fd5882c48dfe2451f891cdc272219abbadc5eeae5e009984b9a1']],
 ]);

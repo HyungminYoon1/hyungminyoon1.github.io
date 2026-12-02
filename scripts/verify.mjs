@@ -12,7 +12,6 @@ const siteOrigin = 'https://hyungminyoon1.github.io';
 const journalHome = 'https://devlog-yoon.tistory.com/';
 const externalPages = new Set([
   'https://hyungminyoon1.github.io/web-lab/',
-  'https://hyungminyoon1.github.io/music-room/',
   'https://www.dvidshub.net/image/6823052/humvee',
   journalHome,
 ]);
