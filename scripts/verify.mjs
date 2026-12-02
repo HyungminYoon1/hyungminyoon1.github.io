@@ -9,6 +9,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const allowed = new Set(publicFiles);
 const htmlFiles = publicFiles.filter(file => file.endsWith('.html'));
 const siteOrigin = 'https://hyungminyoon1.github.io';
+const journalHome = 'https://devlog-yoon.tistory.com/';
+const externalPages = new Set([
+  'https://hyungminyoon1.github.io/web-lab/',
+  'https://hyungminyoon1.github.io/music-room/',
+  'https://www.dvidshub.net/image/6823052/humvee',
+  journalHome,
+]);
 const content = new Map();
 const buffers = new Map();
 const ids = new Map();
@@ -64,7 +71,7 @@ for (const file of htmlFiles) {
     const resolved = new URL(raw, `https://portfolio.invalid/${file}`);
     if (resolved.origin !== 'https://portfolio.invalid') {
       assert.equal(resolved.protocol, 'https:', `Non-HTTPS external reference: ${file}`);
-      assert(resolved.hostname === 'github.com' || ['https://hyungminyoon1.github.io/web-lab/', 'https://hyungminyoon1.github.io/music-room/', 'https://www.dvidshub.net/image/6823052/humvee'].includes(resolved.href), `Unexpected external destination: ${file}`);
+      assert(resolved.hostname === 'github.com' || externalPages.has(resolved.href), `Unexpected external destination: ${file}`);
       externalLinks += 1;
       continue;
     }
@@ -117,7 +124,13 @@ assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<figcaption[^>]*>�
 assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 개발자 윤형민입니다.</span></h2>'));
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
-assert(learning.includes('AI Helpdesk') && learning.includes('WEB LAB'));
+const learningMain = learning.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+assert(learningMain?.includes('AI Helpdesk 개발 노트'), 'Missing Helpdesk notes in the learning section.');
+const jungle = learningMain.match(/<section\b[^>]*aria-labelledby="jungle-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert(jungle?.includes('<h2 id="jungle-title">크래프톤 정글 개발 학습 기록</h2>'), 'Missing Jungle learning heading.');
+const jungleLinks = [...jungle.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(([, href]) => href);
+assert.deepEqual(jungleLinks, [journalHome], 'Link to the blog home once in the Jungle learning section.');
+assert(!learningMain.includes('https://hyungminyoon1.github.io/web-lab/'), 'Keep the gallery link in the project navigation and footer.');
 const projectIds = [...projects.matchAll(/<article class="project-row" data-project="([^"]+)">/g)].map(match => match[1]);
 assert.deepEqual(projectIds, ['nodease', 'storeops', 'hmmwv', 'web-lab'], 'Project list must follow the case-study order.');
 for (const project of projectIds) {

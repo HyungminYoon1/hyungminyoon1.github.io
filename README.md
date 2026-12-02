@@ -32,4 +32,4 @@
 
 ## 학습 기록
 
-[AI Helpdesk 개발 노트](https://hyungminyoon1.github.io/learning/)에는 Java와 Spring으로 문의 처리 서비스를 만들며 배운 AI 답변 평가와 배포 후 복구 방법을 정리했습니다.
+크래프톤 정글에서 공부한 컴퓨터공학 기초와 팀 프로젝트 경험, AI Helpdesk를 만들며 배운 AI 답변 평가와 배포 후 복구 방법을 정리했습니다. [학습 기록 읽기](https://hyungminyoon1.github.io/learning/)
