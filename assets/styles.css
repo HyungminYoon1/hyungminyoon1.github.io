@@ -404,6 +404,7 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
   .research-figures .figure-image { height: auto; }
   .research-figures .figure-image img { height: auto; max-height: 300px; }
   .footer-inner { gap: 12px; }.footer-inner > div { gap: 16px; }
+  .footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
   .breadcrumb { padding-top: 22px; font-size: 11px; }.case-heading { margin-top: 17px; padding: 22px; }
   .case-heading h1 { font-size: 28px; line-height: 1.5; margin-bottom: 13px; }.case-heading .lead { font-size: 14px; }
   .case-brief { padding: 15px 17px; margin-block: 12px; }
