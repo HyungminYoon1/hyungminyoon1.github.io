@@ -140,6 +140,8 @@ for (const project of projectIds) {
   assert(project === 'storeops' ? card.includes('GitHub 저장소 비공개') && !card.includes('https://github.com/') : card.includes('https://github.com/'));
 
   const study = content.get('projects/' + project + '/index.html');
+  const projectNav = study.match(/<nav class="case-bottom"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert(projectNav?.includes(`href="/projects/#${project}-name"`), `Return link must lead to the ${project} card`);
   const toc = study.match(/<nav class="case-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(toc?.includes('<details open>') && toc.includes('<summary>이 글의 목차</summary>'), 'Missing accessible case contents: ' + project);
   const destinations = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);

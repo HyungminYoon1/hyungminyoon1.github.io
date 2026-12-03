@@ -128,8 +128,9 @@ function enableNavigation() {
       if (heading) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
-      } else if (anchor.hasAttribute('tabindex')) {
-        anchor.focus({ preventScroll: true });
+      } else {
+        const focusTarget = anchor.hasAttribute('tabindex') ? anchor : anchor.closest('a[href]');
+        focusTarget?.focus({ preventScroll: true });
       }
       anchor.scrollIntoView({ behavior: 'instant' });
     } else {
