@@ -59,6 +59,33 @@ if (initial.href !== location.href) {
 function enableCaseContents() {
   const compact = matchMedia('(max-width: 850px)');
   let menu;
+  let sections = [];
+  let activeLink;
+  let readingLine = 0;
+
+  function markReadingPosition() {
+    if (!sections.length) return;
+    const root = document.documentElement;
+    // A short final section may never reach the reading line.
+    const atBottom = window.scrollY > 0 && Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
+    const current = atBottom ? sections.at(-1) : sections.findLast(({ section }) =>
+      section.getBoundingClientRect().top <= readingLine);
+    const link = current?.link;
+    if (link === activeLink) return;
+    activeLink?.removeAttribute('aria-current');
+    link?.setAttribute('aria-current', 'location');
+    activeLink = link;
+  }
+
+  function measureReadingLine() {
+    if (!sections.length) return;
+    // Read the upper third, including anchors below the sticky header and compact menu.
+    const padding = getComputedStyle(document.documentElement).scrollPaddingTop;
+    const margin = getComputedStyle(sections[0].section).scrollMarginTop;
+    const anchorTop = (parseFloat(padding) || 0) + (parseFloat(margin) || 0);
+    readingLine = Math.max(anchorTop + 1, document.documentElement.clientHeight / 3);
+    markReadingPosition();
+  }
 
   function syncLayout() {
     if (menu) menu.open = !compact.matches;
@@ -73,6 +100,8 @@ function enableCaseContents() {
 
   compact.addEventListener('change', syncLayout);
   window.addEventListener('popstate', syncLayout);
+  window.addEventListener('scroll', markReadingPosition, { passive: true });
+  window.addEventListener('resize', measureReadingLine);
   document.addEventListener('click', dismiss);
   // A touch may focus the main landmark before its click reaches the selected link.
   document.addEventListener('keyup', event => {
@@ -87,9 +116,14 @@ function enableCaseContents() {
 
   return function setCaseContents(main) {
     menu = main.querySelector('.case-toc details');
+    activeLink = undefined;
+    sections = menu ? Array.from(menu.querySelectorAll('a[href^="#"]'), link => ({
+      link, section: document.getElementById(link.hash.slice(1)),
+    })) : [];
     if (!menu) return;
     menu.closest('.case-toc').classList.add('compact-ready');
     syncLayout();
+    measureReadingLine();
     menu.addEventListener('toggle', event => {
       if (event.currentTarget !== menu || !compact.matches || !menu.open) return;
       if (menu.querySelector('ol').getBoundingClientRect().bottom > document.documentElement.clientHeight) {

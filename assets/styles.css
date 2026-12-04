@@ -220,6 +220,7 @@ main.container { width: min(1120px, calc(100% - 80px)); }
 .section-title-index { display: block; font-size: 10px; color: var(--project-accent); margin-bottom: 8px; }
 .case-section + .case-section { border-top: 1px solid var(--line); padding-top: 24px; }
 .case-toc a:hover, .case-bottom a { color: var(--project-accent); }
+.case-toc a[aria-current="location"] { color: var(--project-accent); font-weight: 700; text-decoration: underline; }
 .case-section h2 { font-size: 25px; margin-bottom: 18px; line-height: 1.55; }
 .case-section h3 { font-size: 18px; margin: 25px 0 13px; }
 .case-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }
