@@ -88,10 +88,33 @@ assert.deepEqual(sitemapUrls.sort(), pageUrls.sort(), 'Sitemap must list exactly
 const sitemapDirective = 'Sitemap: ' + new URL('/sitemap.xml', siteOrigin).href;
 assert(content.get('robots.txt').split(/\r?\n/).includes(sitemapDirective), 'robots.txt must link to the sitemap.');
 
+function verifySharePreview(html, pageUrl, type, image) {
+  // Link crawlers read the initial HTML, including image URLs carried in content attributes.
+  const head = html.split('</head>')[0];
+  const preview = new Map();
+  for (const [, key, value] of head.matchAll(/<meta property="(og:[\w:]+)" content="([^"]*)"/g)) {
+    assert(!preview.has(key), 'Duplicate ' + key + ' in ' + pageUrl.pathname);
+    preview.set(key, value);
+  }
+  for (const key of ['og:title', 'og:description', 'og:image:alt']) {
+    assert(preview.get(key)?.trim(), 'Missing ' + key + ' in ' + pageUrl.pathname);
+  }
+  assert.equal(preview.get('og:type'), type);
+  assert.equal(preview.get('og:url'), pageUrl.href);
+  assert(allowed.has(image.src.slice(1)), 'Unpublished preview image: ' + image.src);
+  assert.equal(preview.get('og:image'), new URL(image.src, pageUrl).href);
+  assert.equal(preview.get('og:image:type'), 'image/' + path.extname(image.src).slice(1));
+  assert.equal(preview.get('og:image:width'), image.width);
+  assert.equal(preview.get('og:image:height'), image.height);
+}
+
 const home = content.get('index.html');
 const about = content.get('about/index.html');
 const projects = content.get('projects/index.html');
 const learning = content.get('learning/index.html');
+verifySharePreview(home, new URL('/', siteOrigin), 'website', {
+  src: '/assets/portfolio-share.png', width: '1200', height: '630',
+});
 assert(home.includes('<h1 class="cover-title"><span class="sr-only">윤형민의 </span>프로젝트와 개발 기록</h1>'));
 const coverNav = home.match(/<nav\b[^>]*aria-label="대표 프로젝트"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert(coverNav, 'Missing featured-project navigation on the cover');
@@ -149,16 +172,6 @@ for (const project of projectIds) {
   assert(sections.length > 0);
   assert.deepEqual(destinations, sections, 'Contents must reach each section in reading order: ' + project);
 
-  // Link crawlers read the initial HTML, including image URLs carried in content attributes.
-  const head = study.split('</head>')[0];
-  const preview = new Map();
-  for (const [, key, value] of head.matchAll(/<meta property="(og:[\w:]+)" content="([^"]*)"/g)) {
-    assert(!preview.has(key), 'Duplicate ' + key + ' in ' + project);
-    preview.set(key, value);
-  }
-  for (const key of ['og:title', 'og:description', 'og:image:alt']) {
-    assert(preview.get(key)?.trim(), 'Missing ' + key + ' in ' + project);
-  }
   const pageUrl = new URL('/projects/' + project + '/', siteOrigin);
   const imageTag = link.match(/<img\b[^>]+>/)[0];
   const image = {};
@@ -170,12 +183,7 @@ for (const project of projectIds) {
     const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
     assert(coverLink[2].includes('src="' + thumbnail + '"'), 'Missing cover thumbnail for ' + project);
   }
-  assert.equal(preview.get('og:type'), 'article');
-  assert.equal(preview.get('og:url'), pageUrl.href);
-  assert.equal(preview.get('og:image'), new URL(image.src, pageUrl).href);
-  assert.equal(preview.get('og:image:type'), 'image/' + path.extname(image.src).slice(1));
-  assert.equal(preview.get('og:image:width'), image.width);
-  assert.equal(preview.get('og:image:height'), image.height);
+  verifySharePreview(study, pageUrl, 'article', image);
 }
 assert(!['203.3', '42.4', '24.5%', '86.3%', '32개'].some(value => projects.includes(value)), 'Keep test results in the case studies');
 const nodease = content.get('projects/nodease/index.html');
