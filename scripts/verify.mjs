@@ -61,6 +61,11 @@ for (const file of publicFiles) {
     const captionId = figure[1].match(/aria-labelledby="([^"]+)"/)?.[1];
     assert(captionId && entries.includes(captionId), `Missing diagram caption reference: ${file}`);
     assert(figure[2].includes(`<figcaption id="${captionId}">`), `Missing readable diagram caption: ${file}`);
+    if (figure[1].includes('class="project-figure"')) {
+      const link = figure[2].match(/<a class="figure-image"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+      assert(link && link[1].startsWith('/assets/') && link[2].includes('<img '), `Missing original image link: ${file}`);
+      assert.equal(link[2].replace(/<[^>]+>/g, '').trim(), '크게 보기', `Missing visible image link label: ${file}`);
+    }
   }
 }
 for (const file of htmlFiles) {

@@ -221,10 +221,26 @@ function enableNavigation() {
     }
   }
 
+  window.addEventListener('pageshow', () => {
+    const { portfolioFigure, ...state } = history.state || {};
+    if (!portfolioFigure) return;
+    history.replaceState(state, '');
+    const link = [...document.querySelectorAll('a.figure-image')].find(item => item.pathname === portfolioFigure.path);
+    if (!link) return;
+    link.focus({ preventScroll: true });
+    window.scrollBy({ top: link.getBoundingClientRect().top - portfolioFigure.top, behavior: 'instant' });
+  });
+
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+    if (link.classList.contains('figure-image')) {
+      // The original is a separate document. Keep the image's place in this history entry for Back.
+      const portfolioFigure = { path: link.pathname, top: link.getBoundingClientRect().top };
+      history.replaceState({ ...history.state, portfolioFigure }, '');
+      return;
+    }
     const url = destination(new URL(link.href));
     const path = pagePath(url.pathname);
     if (url.search || !routes.has(path)) return;
