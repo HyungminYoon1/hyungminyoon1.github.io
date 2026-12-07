@@ -140,6 +140,7 @@ function enableNavigation() {
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
+  const projectCards = '.cover-projects a, a.project-summary';
   let sequence = 0;
   let entry = currentEntry();
   history.scrollRestoration = 'manual';
@@ -151,9 +152,30 @@ function enableNavigation() {
     return history.state.portfolioEntry;
   }
 
-  function activateEntry(url, fromHistory) {
+  function linkPosition(link) {
+    return { path: link.pathname, top: link.getBoundingClientRect().top };
+  }
+
+  function restoreLink(selector, position) {
+    if (!position) return false;
+    const link = [...document.querySelectorAll(selector)].find(item => item.pathname === position.path);
+    if (!link) return false;
+    link.focus({ preventScroll: true });
+    const bounds = link.getBoundingClientRect();
+    // After a rotation the old position can be outside the viewport.
+    if (position.top >= innerHeight || position.top + bounds.height <= 0) {
+      link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    } else {
+      window.scrollBy({ top: bounds.top - position.top, behavior: 'instant' });
+    }
+    return true;
+  }
+
+  function activateEntry(url, fromHistory, main) {
     if (!fromHistory && url.href !== location.href) history.pushState(null, '', url);
     entry = currentEntry();
+    if (fromHistory && restoreLink(projectCards, history.state?.portfolioCard)) return;
+    main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
     if (fromHistory && positions.has(entry)) {
       window.scrollTo({ top: positions.get(entry), behavior: 'instant' });
@@ -211,8 +233,7 @@ function enableNavigation() {
       setUpCover(main);
       setCaseContents(main);
       displayed = path;
-      main.focus({ preventScroll: true });
-      activateEntry(url, fromHistory);
+      activateEntry(url, fromHistory, main);
     } catch {
       if (!request.signal.aborted) {
         if (fromHistory) location.reload();
@@ -221,14 +242,14 @@ function enableNavigation() {
     }
   }
 
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
     const { portfolioFigure, ...state } = history.state || {};
-    if (!portfolioFigure) return;
-    history.replaceState(state, '');
-    const link = [...document.querySelectorAll('a.figure-image')].find(item => item.pathname === portfolioFigure.path);
-    if (!link) return;
-    link.focus({ preventScroll: true });
-    window.scrollBy({ top: link.getBoundingClientRect().top - portfolioFigure.top, behavior: 'instant' });
+    if (portfolioFigure) {
+      history.replaceState(state, '');
+      restoreLink('a.figure-image', portfolioFigure);
+    } else if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+      restoreLink(projectCards, state.portfolioCard);
+    }
   });
 
   document.addEventListener('click', event => {
@@ -237,7 +258,7 @@ function enableNavigation() {
     if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
     if (link.classList.contains('figure-image')) {
       // The original is a separate document. Keep the image's place in this history entry for Back.
-      const portfolioFigure = { path: link.pathname, top: link.getBoundingClientRect().top };
+      const portfolioFigure = linkPosition(link);
       history.replaceState({ ...history.state, portfolioFigure }, '');
       return;
     }
@@ -245,6 +266,10 @@ function enableNavigation() {
     const path = pagePath(url.pathname);
     if (url.search || !routes.has(path)) return;
     event.preventDefault();
+    const card = link.matches(projectCards) ? linkPosition(link) : null;
+    if (card || history.state?.portfolioCard) {
+      history.replaceState({ ...history.state, portfolioCard: card }, '');
+    }
     navigate(url, false);
   });
 

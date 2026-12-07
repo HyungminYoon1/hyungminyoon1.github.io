@@ -68,10 +68,19 @@ for (const file of publicFiles) {
     }
   }
 }
+function* linkTargets(html) {
+  for (const [, name, value] of html.matchAll(/\b(href|src|srcset)="([^"]+)"/g)) {
+    if (name === 'srcset') {
+      for (const candidate of value.split(',')) yield candidate.trim().split(/\s+/, 1)[0];
+    } else {
+      yield value;
+    }
+  }
+}
+
 for (const file of htmlFiles) {
-  for (const match of content.get(file).matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)) {
-    const raw = match[1];
-    assert(!raw.startsWith('javascript:'), `Unsafe link: ${file}`);
+  for (const raw of linkTargets(content.get(file))) {
+    assert(raw && !raw.startsWith('javascript:'), `Unsafe link: ${file}`);
     const resolved = new URL(raw, `https://portfolio.invalid/${file}`);
     if (resolved.origin !== 'https://portfolio.invalid') {
       assert.equal(resolved.protocol, 'https:', `Non-HTTPS external reference: ${file}`);
@@ -180,12 +189,16 @@ for (const project of projectIds) {
   const pageUrl = new URL('/projects/' + project + '/', siteOrigin);
   const imageTag = link.match(/<img\b[^>]+>/)[0];
   const image = {};
-  for (const [, name, value] of imageTag.matchAll(/\b(src|width|height)="([^"]+)"/g)) {
+  for (const [, name, value] of imageTag.matchAll(/\b(src|width|height|srcset|sizes|loading)="([^"]+)"/g)) {
     image[name] = value;
+  }
+  const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
+  if (project === 'hmmwv' || project === 'web-lab') {
+    assert.equal(image.srcset, thumbnail + ' 480w, ' + image.src + ' ' + image.width + 'w', 'Incorrect card image candidates: ' + project);
+    assert(image.sizes && image.loading === 'lazy', 'Missing responsive card sizing or lazy loading: ' + project);
   }
   const coverLink = coverLinks.find(match => match[1] === pageUrl.pathname);
   if (coverLink) {
-    const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
     assert(coverLink[2].includes('src="' + thumbnail + '"'), 'Missing cover thumbnail for ' + project);
   }
   verifySharePreview(study, pageUrl, 'article', image);
