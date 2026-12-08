@@ -28,7 +28,7 @@ function inspect(file, bytes, location = file, historical = false) {
     return;
   }
   const text = decoder.decode(bytes);
-  const email = findUnapprovedEmail(file, text);
+  const email = findUnapprovedEmail(file, text, historical);
   if (email) findings.push({ file: location, rule: 'email', line: text.slice(0, email.index).split('\n').length });
   for (const [rule, pattern] of rules) {
     const match = pattern.exec(text);

@@ -62,16 +62,24 @@ function setUpContact(main) {
   const address = contact.querySelector('.contact-address');
   const button = contact.querySelector('.contact-copy');
   const status = contact.querySelector('.contact-status');
+  let copying = false;
+  let feedbackTimer;
   button.hidden = false;
   button.addEventListener('click', async () => {
+    if (copying) return;
+    copying = true;
+    clearTimeout(feedbackTimer);
     status.textContent = '';
     try {
       await navigator.clipboard.writeText(address.textContent.trim());
-      status.textContent = '복사했습니다.';
+      status.textContent = '복사됨';
+      feedbackTimer = setTimeout(() => { status.textContent = ''; }, 2000);
     } catch {
       if (!contact.isConnected) return;
       window.getSelection()?.selectAllChildren(address);
       status.textContent = '주소를 직접 복사해 주세요.';
+    } finally {
+      copying = false;
     }
   });
 }

@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicFiles } from './public-files.mjs';
-import { contactAddress, contactHref, contactPage, findUnapprovedEmail } from './publication-files.mjs';
+import { contactAddress, contactPage, findUnapprovedEmail } from './publication-files.mjs';
 import { verifyPublicImage } from './verify-public-image.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -84,10 +84,6 @@ function* linkTargets(html) {
 for (const file of htmlFiles) {
   for (const raw of linkTargets(content.get(file))) {
     assert(raw && !raw.startsWith('javascript:'), `Unsafe link: ${file}`);
-    if (file === contactPage && raw === contactHref) {
-      externalLinks += 1;
-      continue;
-    }
     const resolved = new URL(raw, `https://portfolio.invalid/${file}`);
     if (resolved.origin !== 'https://portfolio.invalid') {
       assert.equal(resolved.protocol, 'https:', `Non-HTTPS external reference: ${file}`);
@@ -172,9 +168,9 @@ const contact = profile.match(/<address\b[^>]*>[\s\S]*?<\/address>/)?.[0];
 const projectLink = profile.indexOf('href="/projects/"');
 assert(contact && projectLink >= 0 && profile.indexOf(contact) > projectLink, 'Contact must follow the project link inside the profile');
 assert(about.indexOf(profile) < about.indexOf('id="approach"'), 'Contact must precede the AI tools note');
-assert(contact.includes(`<span class="contact-address">${contactAddress}</span>`), 'Missing selectable email address');
-assert(contact.includes('<button class="contact-copy" type="button" hidden>주소 복사</button>'), 'Missing copy control');
-assert(contact.includes(`href="${contactHref}">메일 앱으로 열기</a>`), 'Missing explicit mail app link');
+assert(contact.includes(`연락처: <strong class="contact-address">${contactAddress}</strong>`), 'Missing labeled contact address');
+assert(contact.includes('class="contact-copy"') && contact.includes('aria-label="주소 복사"'), 'Missing accessible copy button');
+assert(!/mailto:|메일 앱으로 열기/i.test(about), 'About contact must be plain text');
 assert(contact.includes('role="status"'), 'Missing copy feedback');
 const learningMain = learning.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
 assert(learningMain?.includes('AI Helpdesk 개발 노트'), 'Missing Helpdesk notes in the learning section.');

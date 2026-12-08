@@ -3,16 +3,17 @@ import { publicFiles } from './public-files.mjs';
 const mailDomain = 'hmyoon.com';
 export const contactPage = 'about/index.html';
 export const contactAddress = `hello@${mailDomain}`;
-export const contactHref = `mailto:${contactAddress}`;
-const publicContactFragments = [
-  `href="${contactHref}"`,
+const visibleContact = `<strong class="contact-address">${contactAddress}</strong>`;
+const formerContact = [
+  `href="mailto:${contactAddress}"`,
   `<span class="contact-address">${contactAddress}</span>`,
 ];
 
-export function findUnapprovedEmail(file, text) {
+export function findUnapprovedEmail(file, text, historical = false) {
   if (file === contactPage) {
-    // Allow each intended use once and keep finding positions accurate.
-    for (const fragment of publicContactFragments) {
+    // Only archived pages used the previous contact link and markup.
+    const fragments = historical && !text.includes(visibleContact) ? formerContact : [visibleContact];
+    for (const fragment of fragments) {
       text = text.replace(fragment, ' '.repeat(fragment.length));
     }
   }
