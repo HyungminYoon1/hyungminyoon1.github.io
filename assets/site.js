@@ -56,6 +56,26 @@ if (initial.href !== location.href) {
   enableNavigation();
 }
 
+function setUpContact(main) {
+  const contact = main.querySelector('.profile-contact');
+  if (!contact) return;
+  const address = contact.querySelector('.contact-address');
+  const button = contact.querySelector('.contact-copy');
+  const status = contact.querySelector('.contact-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim());
+      status.textContent = '복사했습니다.';
+    } catch {
+      if (!contact.isConnected) return;
+      window.getSelection()?.selectAllChildren(address);
+      status.textContent = '주소를 직접 복사해 주세요.';
+    }
+  });
+}
+
 function enableCaseContents() {
   const compact = matchMedia('(max-width: 850px)');
   let menu;
@@ -149,7 +169,9 @@ function enableCaseContents() {
 
 function enableNavigation() {
   const setCaseContents = enableCaseContents();
-  setCaseContents(document.querySelector('main'));
+  const initialMain = document.querySelector('main');
+  setCaseContents(initialMain);
+  setUpContact(initialMain);
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
@@ -250,6 +272,7 @@ function enableNavigation() {
       document.querySelector('main').replaceWith(main);
       setUpCover(main);
       setCaseContents(main);
+      setUpContact(main);
       displayed = path;
       activateEntry(url, fromHistory, main);
     } catch {

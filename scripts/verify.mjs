@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicFiles } from './public-files.mjs';
-import { contactHref, contactPage, findUnapprovedEmail } from './publication-files.mjs';
+import { contactAddress, contactHref, contactPage, findUnapprovedEmail } from './publication-files.mjs';
 import { verifyPublicImage } from './verify-public-image.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -167,7 +167,15 @@ assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<figcaption[^>]*>�
 assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 개발자 윤형민입니다.</span></h2>'));
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
-assert(about.split('</main>')[0].trimEnd().endsWith(`href="${contactHref}">이메일로 연락하기</a>`), 'Missing final contact link in About');
+const profile = about.match(/<section class="about-profile"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+const contact = profile.match(/<address\b[^>]*>[\s\S]*?<\/address>/)?.[0];
+const projectLink = profile.indexOf('href="/projects/"');
+assert(contact && projectLink >= 0 && profile.indexOf(contact) > projectLink, 'Contact must follow the project link inside the profile');
+assert(about.indexOf(profile) < about.indexOf('id="approach"'), 'Contact must precede the AI tools note');
+assert(contact.includes(`<span class="contact-address">${contactAddress}</span>`), 'Missing selectable email address');
+assert(contact.includes('<button class="contact-copy" type="button" hidden>주소 복사</button>'), 'Missing copy control');
+assert(contact.includes(`href="${contactHref}">메일 앱으로 열기</a>`), 'Missing explicit mail app link');
+assert(contact.includes('role="status"'), 'Missing copy feedback');
 const learningMain = learning.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
 assert(learningMain?.includes('AI Helpdesk 개발 노트'), 'Missing Helpdesk notes in the learning section.');
 const jungle = learningMain.match(/<section\b[^>]*aria-labelledby="jungle-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
