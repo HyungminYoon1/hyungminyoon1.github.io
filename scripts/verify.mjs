@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicFiles } from './public-files.mjs';
+import { contactHref, contactPage, findUnapprovedEmail } from './publication-files.mjs';
 import { verifyPublicImage } from './verify-public-image.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -35,7 +36,7 @@ for (const file of publicFiles) {
   assert(!text.includes('\uFFFD'), `Replacement character: ${file}`);
   content.set(file, text);
   assert(!/file:\/\/|\b[A-Z]:[\\/]|\\Users\\/i.test(text), `Local path: ${file}`);
-  assert(!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text), `Email address: ${file}`);
+  assert(!findUnapprovedEmail(file, text), `Unexpected email address: ${file}`);
   assert(!/(?<![A-Za-z0-9])01[016789][- ]?\d{3,4}[- ]?\d{4}(?![A-Za-z0-9])/.test(text), `Phone number: ${file}`);
   assert(!/AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/.test(text), `Credential pattern: ${file}`);
   if (!file.endsWith('.html')) continue;
@@ -83,6 +84,10 @@ function* linkTargets(html) {
 for (const file of htmlFiles) {
   for (const raw of linkTargets(content.get(file))) {
     assert(raw && !raw.startsWith('javascript:'), `Unsafe link: ${file}`);
+    if (file === contactPage && raw === contactHref) {
+      externalLinks += 1;
+      continue;
+    }
     const resolved = new URL(raw, `https://portfolio.invalid/${file}`);
     if (resolved.origin !== 'https://portfolio.invalid') {
       assert.equal(resolved.protocol, 'https:', `Non-HTTPS external reference: ${file}`);
@@ -125,7 +130,7 @@ function verifySharePreview(html, pageUrl, type, image) {
 }
 
 const home = content.get('index.html');
-const about = content.get('about/index.html');
+const about = content.get(contactPage);
 const projects = content.get('projects/index.html');
 const learning = content.get('learning/index.html');
 verifySharePreview(home, new URL('/', siteOrigin), 'website', {
@@ -162,6 +167,7 @@ assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<figcaption[^>]*>�
 assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 개발자 윤형민입니다.</span></h2>'));
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
+assert(about.split('</main>')[0].trimEnd().endsWith(`href="${contactHref}">이메일로 연락하기</a>`), 'Missing final contact link in About');
 const learningMain = learning.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
 assert(learningMain?.includes('AI Helpdesk 개발 노트'), 'Missing Helpdesk notes in the learning section.');
 const jungle = learningMain.match(/<section\b[^>]*aria-labelledby="jungle-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];

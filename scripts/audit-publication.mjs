@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { repositoryFiles } from './publication-files.mjs';
+import { findUnapprovedEmail, repositoryFiles } from './publication-files.mjs';
 import { publicFiles } from './public-files.mjs';
 import { retiredImagePaths, verifyPublicImage } from './verify-public-image.mjs';
 
@@ -11,7 +11,6 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const findings = [];
 const rules = [
-  ['email', /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i],
   ['phone', /(?<![A-Za-z0-9])(?:\+82[- ]?)?01[016789][- ]?\d{3,4}[- ]?\d{4}(?![A-Za-z0-9])/],
   ['identity-number', /(?<![A-Za-z0-9])\d{6}[- ]?[1-8]\d{6}(?![A-Za-z0-9])/],
   ['personal-date-field', /(?:date.of.birth|birthdate|생년월일)\s*["']?\s*[:=]\s*["']?\d{4}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}/i],
@@ -29,6 +28,8 @@ function inspect(file, bytes, location = file, historical = false) {
     return;
   }
   const text = decoder.decode(bytes);
+  const email = findUnapprovedEmail(file, text);
+  if (email) findings.push({ file: location, rule: 'email', line: text.slice(0, email.index).split('\n').length });
   for (const [rule, pattern] of rules) {
     const match = pattern.exec(text);
     if (match) findings.push({ file: location, rule, line: text.slice(0, match.index).split('\n').length });

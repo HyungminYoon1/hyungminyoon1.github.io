@@ -141,6 +141,7 @@ main:focus { outline: none; }
 .text-link { display: inline-block; color: var(--accent); font-size: 15px; font-weight: 650; padding-block: 7px; }
 .about-note { display: grid; grid-template-columns: minmax(150px,260px) minmax(0,580px); column-gap: clamp(28px, 6vw, 80px); border-top: 1px solid var(--line); margin-top: 54px; padding-top: 28px; }
 .about-note h2 { font-size: 18px; }
+.about-contact { margin-top: 24px; padding-block: 9px; min-height: 44px; }
 .about-note p { font-size: 14px; color: var(--muted); margin: 0; word-break: keep-all; }
 [data-project="nodease"] { --project-accent: #2b5a86; --project-soft: #edf2f8; }
 [data-project="storeops"] { --project-accent: #24634e; --project-soft: #eaf2eb; }
