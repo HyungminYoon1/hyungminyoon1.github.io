@@ -57,7 +57,9 @@
       </div>
       <div>
         <dt>검증 결과</dt>
-        <dd>주 분석 47문항의 기존 답변을 공통 기준으로 사후 AI 평가한 결과, 근거 지지율은 <strong>단독 모델 24.5%, RAG 86.3%</strong>였습니다.</dd>
+        <dd>주 분석 47문항의 기존 답변을 공통 기준으로 사후 AI 평가한 결과, 근거 지지율은 <strong>단독 모델 24.5%, RAG 86.3%</strong>였습니다.
+          <a class="text-link" href="#results">47문항 비교 결과 보기</a>
+        </dd>
       </div>
     </dl>
   </section>
@@ -143,7 +145,9 @@
 </dl>
 <div class="comparison-panel"><h3>원문이 뒷받침하는 답변 내용의 비율: 근거 지지율</h3><div class="comparison-row"><span>단독 모델</span><span class="track"><span class="bar p245"></span></span><b>24.5%</b></div><div class="comparison-row"><span>RAG</span><span class="track"><span class="bar green p863"></span></span><b>86.3%</b></div></div>
 <div class="table-wrap"><table><caption class="sr-only">주 분석 47문항의 공통 기준 평가</caption><thead><tr><th scope="col">지표 / 47문항</th><th scope="col">단독 모델</th><th scope="col">RAG</th></tr></thead><tbody><tr><td>근거 지지율</td><td>24.5%</td><td class="metric">86.3%</td></tr><tr><td>필수 답변 요소 충족도</td><td>26.6%</td><td class="metric">80.0%</td></tr><tr><td>모든 필수 요소를 충족한 문항</td><td>5 / 47</td><td>29 / 47</td></tr></tbody></table></div><p class="small-note">common-rubric-final-20261008 기준입니다. 두 조건의 같은 문항을 평가했습니다. 근거 지지율은 답변 전체의 정답률과 다르며, 필수 요소 충족도도 문항 단위 합격률과 다릅니다.</p>
-<div class="callout warm"><strong>같은 답변에 보완한 평가 기준을 적용했습니다</strong><p>답변을 확인한 뒤 원문 근거와 필수 요소의 판정 기준을 보완해 다시 평가한 수치입니다. 생성 답변과 모델은 그대로 유지했고, 답변 전체는 AI로 검토했습니다. 외부 정비 전문가의 독립 검증은 후속 과제로 남아 있습니다.</p></div></section>
+<div class="callout warm"><strong>같은 답변에 보완한 평가 기준을 적용했습니다</strong><p>답변을 확인한 뒤 원문 근거와 필수 요소의 판정 기준을 보완해 다시 평가한 수치입니다. 생성 답변과 모델은 그대로 유지했고, 답변 전체는 AI로 검토했습니다. 외부 정비 전문가의 독립 검증은 후속 과제로 남아 있습니다.</p></div>
+<p><a class="text-link" href="https://hmmwv-rag.hmyoon.com/" target="_blank" rel="noopener noreferrer">실험 사이트에서 결과와 문항별 답변 보기 <span aria-hidden="true">↗</span><span class="sr-only"> (새 탭)</span></a></p>
+</section>
 <section class="case-section" id="evaluation"><span class="section-title-index">04 / 오류 분석</span><h2>근거가 있는 답변에도 필요한 내용이 빠졌습니다</h2><p>주 분석에서 RAG 답변의 모든 주장이 원문으로 뒷받침되면서도, 질문에 필요한 내용 일부가 빠진 경우가 7개 있었습니다. 답한 내용이 맞는지와 필요한 내용을 빠짐없이 담았는지를 따로 확인했습니다.</p>
 <figure class="process-diagram" aria-labelledby="hmmwv-evaluation-title">
   <figcaption id="hmmwv-evaluation-title"><span class="diagram-label">평가 과정</span><strong>전체 실행 기록에서 분석할 답변을 고르고, 같은 기준으로 대조</strong></figcaption>

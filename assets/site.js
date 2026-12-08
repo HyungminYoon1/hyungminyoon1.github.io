@@ -59,9 +59,18 @@ if (initial.href !== location.href) {
 function enableCaseContents() {
   const compact = matchMedia('(max-width: 850px)');
   let menu;
+  let menuTitle;
   let sections = [];
   let activeLink;
   let readingLine = 0;
+
+  function syncMenuTitle() {
+    const summary = menu.querySelector('summary');
+    const title = activeLink && !menu.open
+      ? '목차 · ' + activeLink.textContent.replace(/\s+/g, ' ').trim()
+      : menuTitle;
+    if (summary.textContent !== title) summary.textContent = title;
+  }
 
   function markReadingPosition() {
     if (!sections.length) return;
@@ -75,6 +84,7 @@ function enableCaseContents() {
     activeLink?.removeAttribute('aria-current');
     link?.setAttribute('aria-current', 'location');
     activeLink = link;
+    syncMenuTitle();
   }
 
   function measureReadingLine() {
@@ -121,11 +131,14 @@ function enableCaseContents() {
       link, section: document.getElementById(link.hash.slice(1)),
     })) : [];
     if (!menu) return;
+    menuTitle = menu.querySelector('summary').textContent;
     menu.closest('.case-toc').classList.add('compact-ready');
     syncLayout();
     measureReadingLine();
     menu.addEventListener('toggle', event => {
-      if (event.currentTarget !== menu || !compact.matches || !menu.open) return;
+      if (event.currentTarget !== menu) return;
+      syncMenuTitle();
+      if (!compact.matches || !menu.open) return;
       if (menu.querySelector('ol').getBoundingClientRect().bottom > document.documentElement.clientHeight) {
         const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
         window.scrollBy({ top: menu.getBoundingClientRect().top - headerBottom, behavior: 'instant' });
@@ -140,7 +153,7 @@ function enableNavigation() {
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
-  const projectCards = '.cover-projects a, a.project-summary';
+  const returnLinks = '.cover-projects a, a.project-summary, .case-brief a[href^="#"]';
   let sequence = 0;
   let entry = currentEntry();
   history.scrollRestoration = 'manual';
@@ -153,12 +166,12 @@ function enableNavigation() {
   }
 
   function linkPosition(link) {
-    return { path: link.pathname, top: link.getBoundingClientRect().top };
+    return { path: link.pathname + link.hash, top: link.getBoundingClientRect().top };
   }
 
   function restoreLink(selector, position) {
     if (!position) return false;
-    const link = [...document.querySelectorAll(selector)].find(item => item.pathname === position.path);
+    const link = [...document.querySelectorAll(selector)].find(item => item.pathname + item.hash === position.path);
     if (!link) return false;
     link.focus({ preventScroll: true });
     const bounds = link.getBoundingClientRect();
@@ -171,10 +184,15 @@ function enableNavigation() {
     return true;
   }
 
+  function restoreNavigationLink() {
+    // Older history entries stored their source card under portfolioCard.
+    return restoreLink(returnLinks, history.state?.portfolioReturnLink ?? history.state?.portfolioCard);
+  }
+
   function activateEntry(url, fromHistory, main) {
     if (!fromHistory && url.href !== location.href) history.pushState(null, '', url);
     entry = currentEntry();
-    if (fromHistory && restoreLink(projectCards, history.state?.portfolioCard)) return;
+    if (fromHistory && restoreNavigationLink()) return;
     main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
     if (fromHistory && positions.has(entry)) {
@@ -248,7 +266,7 @@ function enableNavigation() {
       history.replaceState(state, '');
       restoreLink('a.figure-image', portfolioFigure);
     } else if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-      restoreLink(projectCards, state.portfolioCard);
+      restoreNavigationLink();
     }
   });
 
@@ -266,9 +284,12 @@ function enableNavigation() {
     const path = pagePath(url.pathname);
     if (url.search || !routes.has(path)) return;
     event.preventDefault();
-    const card = link.matches(projectCards) ? linkPosition(link) : null;
-    if (card || history.state?.portfolioCard) {
-      history.replaceState({ ...history.state, portfolioCard: card }, '');
+    if (url.href !== location.href) {
+      const source = link.matches(returnLinks) ? linkPosition(link) : null;
+      const { portfolioCard, ...state } = history.state || {};
+      if (source || state.portfolioReturnLink || portfolioCard) {
+        history.replaceState({ ...state, portfolioReturnLink: source }, '');
+      }
     }
     navigate(url, false);
   });

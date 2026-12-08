@@ -10,10 +10,12 @@ const allowed = new Set(publicFiles);
 const htmlFiles = publicFiles.filter(file => file.endsWith('.html'));
 const siteOrigin = 'https://hyungminyoon1.github.io';
 const journalHome = 'https://devlog-yoon.tistory.com/';
+const hmmwvResultsSite = 'https://hmmwv-rag.hmyoon.com/';
 const externalPages = new Set([
   'https://hyungminyoon1.github.io/web-lab/',
   'https://www.dvidshub.net/image/6823052/humvee',
   journalHome,
+  hmmwvResultsSite,
 ]);
 const content = new Map();
 const buffers = new Map();
@@ -169,6 +171,7 @@ assert.deepEqual(jungleLinks, [journalHome], 'Link to the blog home once in the 
 assert(!learningMain.includes('https://hyungminyoon1.github.io/web-lab/'), 'Keep the gallery link in the project navigation and footer.');
 const projectIds = [...projects.matchAll(/<article class="project-row" data-project="([^"]+)">/g)].map(match => match[1]);
 assert.deepEqual(projectIds, ['nodease', 'storeops', 'hmmwv', 'web-lab'], 'Project list must follow the case-study order.');
+const resultSections = { nodease: 'retrieval', storeops: 'verification', hmmwv: 'results' };
 for (const project of projectIds) {
   const card = projects.match(new RegExp('<article class="project-row" data-project="' + project + '">([\\s\\S]*?)</article>'))?.[1];
   const link = card?.match(/<a class="project-summary"[^>]*>([\s\S]*?)<\/a>/)?.[0];
@@ -177,6 +180,10 @@ for (const project of projectIds) {
   assert(project === 'storeops' ? card.includes('GitHub 저장소 비공개') && !card.includes('https://github.com/') : card.includes('https://github.com/'));
 
   const study = content.get('projects/' + project + '/index.html');
+  if (resultSections[project]) {
+    const result = study.match(/<dt>검증 결과<\/dt>\s*<dd>([\s\S]*?)<\/dd>/)?.[1];
+    assert(result?.includes('href="#' + resultSections[project] + '"'), 'Missing result link in the summary: ' + project);
+  }
   const projectNav = study.match(/<nav class="case-bottom"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(projectNav?.includes(`href="/projects/#${project}-name"`), `Return link must lead to the ${project} card`);
   const toc = study.match(/<nav class="case-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -213,6 +220,8 @@ assert.equal((storeops.match(/<figure class="process-diagram"/g) || []).length, 
 for (const value of ['storeops-approval-title', 'storeops-outcome-title', 'OUTCOME_UNKNOWN', '자동 재실행 차단', '검사 통과 후 실행']) assert(storeops.includes(value));
 for (const value of ['단일 프로세스', '32개', '자동 재시도 0회', '현재는 운영 중지']) assert(storeops.includes(value));
 const hmmwv = content.get('projects/hmmwv/index.html');
+const comparison = hmmwv.match(/<section class="case-section" id="results">([\s\S]*?)<\/section>/)?.[1];
+assert(comparison?.includes('href="' + hmmwvResultsSite + '"'), 'Missing experiment site at the HMMWV comparison');
 assert.equal((hmmwv.match(/<figure class="process-diagram"/g) || []).length, 3);
 for (const caption of ['hmmwv-comparison-title', 'hmmwv-pipeline-title', 'hmmwv-evaluation-title']) assert(hmmwv.includes(`id="${caption}"`));
 for (const value of ['60문항 × 2조건 × 3회차 = 360개 요청', '첫 회차 120개 답변', '모범답안', '외부 정비 전문가의 독립 검증', '833쪽', '8,344개 청크', '최대 500토큰']) assert(hmmwv.includes(value));

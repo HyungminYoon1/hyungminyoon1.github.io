@@ -208,6 +208,7 @@ main.container { width: min(1120px, calc(100% - 80px)); }
 .case-brief dt { color: var(--ink); font-weight: 700; word-break: keep-all; }
 .case-brief dd { margin: 0; color: #454f5b; word-break: keep-all; }
 .case-brief dd strong { color: var(--ink); }
+.case-brief .text-link { display: flex; align-items: center; width: fit-content; max-width: 100%; min-height: 44px; color: var(--project-accent); font-size: inherit; }
 .case-layout { display: grid; grid-template-columns: 176px minmax(0,1fr); gap: 44px; }
 .case-toc { position: sticky; top: 95px; align-self: start; padding-top: 2px; }
 .case-toc summary { display: none; }
