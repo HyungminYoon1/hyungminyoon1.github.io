@@ -139,7 +139,7 @@ main:focus { outline: none; }
 .about-profile p, .learning-section p { font-size: 16px; line-height: 1.95; word-break: keep-all; color: #424c5d; }
 .about-profile h2 span { display: inline-block; max-width: 100%; text-wrap: balance; }
 .text-link { display: inline-block; color: var(--accent); font-size: 15px; font-weight: 650; padding-block: 7px; }
-.profile-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; margin: 8px 0 0; color: var(--muted); font-size: 15px; font-style: normal; line-height: 1.6; }
+.profile-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; margin: 2rem 0 0; color: var(--muted); font-size: 15px; font-style: normal; line-height: 1.6; }
 .contact-address { color: var(--ink); font-weight: 700; user-select: all; }
 .contact-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
 .contact-copy::before, .contact-copy::after { content: ''; grid-area: 1 / 1; width: 8px; height: 10px; border: 1px solid currentColor; border-radius: 2px; }
