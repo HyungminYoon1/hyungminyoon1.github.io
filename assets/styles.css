@@ -31,8 +31,13 @@ p { margin-bottom: 1.1em; }
 .brand-mark { display: block; width: 35px; height: 35px; }
 .site-nav { display: flex; height: 100%; align-items: stretch; gap: clamp(16px, 3vw, 40px); font-size: 14px; font-weight: 550; }
 .site-nav a { display: inline-flex; align-items: center; position: relative; color: #455064; text-decoration: none; }
-.site-nav a:hover, .site-nav a[aria-current] { color: var(--ink); }
-.site-nav a[aria-current]::after, .site-nav a:hover::after { content: ""; position: absolute; bottom: 12px; inset-inline: 0; height: 2px; background: currentColor; }
+.site-nav a::after { position: absolute; bottom: 12px; inset-inline: 0; height: 2px; background: currentColor; }
+.site-nav a[aria-current] { color: var(--ink); }
+.site-nav a[aria-current]::after { content: ""; }
+@media (min-width: 761px) and (hover: hover) {
+  .site-nav a:hover { color: var(--ink); }
+  .site-nav a:hover::after { content: ""; }
+}
 body[data-view="cover"] .site-header { position: absolute; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(6,13,23,.87), rgba(6,13,23,.55) 65%, transparent); border: 0; }
 body[data-view="cover"] .brand, body[data-view="cover"] .site-nav a { color: #f6f8fb; }
 body[data-view="cover"] .brand-mark { filter: grayscale(1) invert(1); }
@@ -342,8 +347,8 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
 .evidence-link { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid #e1e5ea; text-decoration: none; color: #3b5e8a; font-size: 13px; }
 .evidence-link:hover > span:first-child { text-decoration: underline; }
 .evidence-link small { display: block; margin-top: 3px; color: #7d8795; font-size: 11px; }
-.case-bottom { display: flex; justify-content: space-between; gap: 25px; border-top: 1px solid var(--line); padding: 24px 0 34px; font-size: 12px; }
-.case-bottom a { text-decoration: none; color: var(--accent); }
+.case-bottom { display: flex; justify-content: space-between; gap: 25px; border-top: 1px solid var(--line); padding: 12px 0 24px; font-size: 12px; }
+.case-bottom a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--accent); }
 /* Reading layouts share the same type, spacing and project accents. */
 .case-heading { padding: 32px; border-radius: 0 14px 14px 0; }
 .case-heading h1 { font-size: 38px; }
@@ -403,7 +408,7 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
   :root { --header-height: 60px; }
   .brand { gap: 5px; font-size: 16px; }.brand-mark { width: 29px; height: 29px; }
   .site-nav { gap: clamp(13px, 3.5vw, 24px); font-size: 13px; }
-  .site-nav a[aria-current]::after, .site-nav a:hover::after { bottom: 8px; }
+  .site-nav a::after { bottom: 8px; }
   .view-page { padding-block: 38px; }
   .about-profile, .about-note, .learning-section { grid-template-columns: 1fr; gap: 20px; }
   .profile-photo img { width: min(46vw, 185px); }
