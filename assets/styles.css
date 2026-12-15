@@ -447,6 +447,10 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
   .comparison-row { grid-template-columns: 64px minmax(0,1fr) 65px; gap: 12px; font-size: 11px; }.comparison-row b { font-size: 12px; }
   .evidence-link { font-size: 12px; }.case-bottom { font-size: 12px; }
 }
+@media (max-width: 850px), (pointer: coarse) {
+  .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .project-source .repo-link, .repo-access .repo-link, .text-link { min-height: 44px; }
+}
 @media (max-width: 650px) {
   .view-title { --fiber-width: 43cqi; --fiber-height: 76px; padding-block: 12px; }
   .view-title::before { inset: -8px 0 -8px 39%; }

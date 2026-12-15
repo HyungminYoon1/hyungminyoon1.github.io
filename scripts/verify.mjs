@@ -117,21 +117,32 @@ function verifySharePreview(html, pageUrl, type, image) {
     assert(preview.get(key)?.trim(), 'Missing ' + key + ' in ' + pageUrl.pathname);
   }
   assert.equal(preview.get('og:type'), type);
+  assert.equal(preview.get('og:locale'), 'ko_KR');
+  assert.equal(preview.get('og:site_name'), '윤형민 개발 포트폴리오');
   assert.equal(preview.get('og:url'), pageUrl.href);
   assert(allowed.has(image.src.slice(1)), 'Unpublished preview image: ' + image.src);
   assert.equal(preview.get('og:image'), new URL(image.src, pageUrl).href);
   assert.equal(preview.get('og:image:type'), 'image/' + path.extname(image.src).slice(1));
   assert.equal(preview.get('og:image:width'), image.width);
   assert.equal(preview.get('og:image:height'), image.height);
+  return preview;
 }
 
 const home = content.get('index.html');
 const about = content.get(contactPage);
 const projects = content.get('projects/index.html');
 const learning = content.get('learning/index.html');
-verifySharePreview(home, new URL('/', siteOrigin), 'website', {
-  src: '/assets/portfolio-share.png', width: '1200', height: '630',
-});
+for (const [route, html] of [['/', home], ['/about/', about], ['/projects/', projects], ['/learning/', learning]]) {
+  const preview = verifySharePreview(html, new URL(route, siteOrigin), 'website', {
+    src: '/assets/portfolio-share.png', width: '1200', height: '630',
+  });
+  const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
+  assert.equal(preview.get('og:description'), description, 'Mismatched preview description: ' + route);
+  if (route !== '/') {
+    const label = html.match(/<title>([^|]+) \|/)?.[1];
+    assert.equal(preview.get('og:title'), label + ' · 윤형민의 개발 포트폴리오', 'Mismatched preview title: ' + route);
+  }
+}
 assert(home.includes('<h1 class="cover-title"><span class="sr-only">윤형민의 </span>프로젝트와 개발 기록</h1>'));
 const coverNav = home.match(/<nav\b[^>]*aria-label="대표 프로젝트"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert(coverNav, 'Missing featured-project navigation on the cover');
@@ -186,7 +197,10 @@ for (const project of projectIds) {
   const card = projects.match(new RegExp('<article class="project-row" data-project="' + project + '">([\\s\\S]*?)</article>'))?.[1];
   const link = card?.match(/<a class="project-summary"[^>]*>([\s\S]*?)<\/a>/)?.[0];
   assert(link?.includes(`href="/projects/${project}/"`) && link.includes('<img ') && link.includes('class="project-description"'), `Image and description must open ${project}`);
-  assert(link.includes('<h2 id="' + project + '-name">'), 'Project title must be a level-two heading: ' + project);
+  assert(link.split('>')[0].includes('id="' + project + '-name"'), 'Return anchor must start at the full card: ' + project);
+  assert(link.includes('<h2 id="' + project + '-title">'), 'Project title must be a level-two heading: ' + project);
+  assert(link.includes('aria-labelledby="' + project + '-title ' + project + '-read"') && link.includes('id="' + project + '-read"'),
+    'Card must have an accessible name: ' + project);
   assert(project === 'storeops' ? card.includes('GitHub 저장소 비공개') && !card.includes('https://github.com/') : card.includes('https://github.com/'));
 
   const study = content.get('projects/' + project + '/index.html');

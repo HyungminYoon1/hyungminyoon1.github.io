@@ -183,7 +183,7 @@ function enableNavigation() {
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
-  const returnLinks = '.cover-projects a, a.project-summary, .case-brief a[href^="#"]';
+  const returnLinks = '.cover-projects a, a.project-summary, .case-brief a[href^="#"], .case-bottom a';
   let sequence = 0;
   let entry = currentEntry();
   history.scrollRestoration = 'manual';
