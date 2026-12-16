@@ -243,6 +243,8 @@ const storeops = content.get('projects/storeops/index.html');
 assert.equal((storeops.match(/<figure class="process-diagram"/g) || []).length, 2);
 for (const value of ['storeops-approval-title', 'storeops-outcome-title', 'OUTCOME_UNKNOWN', '자동 재실행 차단', '검사 통과 후 실행']) assert(storeops.includes(value));
 for (const value of ['단일 프로세스', '32개', '자동 재시도 0회', '현재는 운영 중지']) assert(storeops.includes(value));
+const readme = await readFile(path.join(root, 'README.md'), 'utf8');
+assert(readme.includes('](' + hmmwvResultsSite + ')'), 'README must link to the HMMWV experiment site.');
 const hmmwv = content.get('projects/hmmwv/index.html');
 const comparison = hmmwv.match(/<section class="case-section" id="results">([\s\S]*?)<\/section>/)?.[1];
 assert(comparison?.includes('href="' + hmmwvResultsSite + '"'), 'Missing experiment site at the HMMWV comparison');

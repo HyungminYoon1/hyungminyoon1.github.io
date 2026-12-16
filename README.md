@@ -22,7 +22,7 @@
 
 같은 AI 모델에 같은 질문을 주고, 교범을 찾아볼 수 있을 때와 없을 때의 답변을 비교했습니다. 교범이 뒷받침하는 설명은 얼마나 늘었는지, 어떤 정보는 여전히 빠졌는지 살펴봤습니다.
 
-[실험 과정과 결과](https://hyungminyoon1.github.io/projects/hmmwv/) · [코드와 실험 자료](https://github.com/HyungminYoon1/hmmwv-rag-experiment)
+[실험 과정과 결과](https://hyungminyoon1.github.io/projects/hmmwv/) · [실험 사이트 열기](https://hmmwv-rag.hmyoon.com/) · [코드와 실험 자료](https://github.com/HyungminYoon1/hmmwv-rag-experiment)
 
 ### WEB LAB · AI 프로토타입 실험실
 

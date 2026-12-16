@@ -214,9 +214,33 @@ function enableNavigation() {
     return true;
   }
 
+  function inView(element) {
+    const bounds = element.getBoundingClientRect();
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    return bounds.top >= header.bottom - 1 && bounds.bottom <= innerHeight + 1;
+  }
+
+  function navigationSource(link) {
+    // The sticky contents link can share a destination with the project summary.
+    if (link.closest('.case-toc')) return { tocHash: link.hash, scrollY: window.scrollY };
+    return link.matches(returnLinks) ? linkPosition(link) : null;
+  }
+
   function restoreNavigationLink() {
     // Older history entries stored their source card under portfolioCard.
-    return restoreLink(returnLinks, history.state?.portfolioReturnLink ?? history.state?.portfolioCard);
+    const source = history.state?.portfolioReturnLink ?? history.state?.portfolioCard;
+    if (!source?.tocHash) return restoreLink(returnLinks, source);
+
+    const menu = document.querySelector('.case-toc details');
+    if (!menu) return false;
+    const target = menu.open
+      ? [...menu.querySelectorAll('a')].find(link => link.hash === source.tocHash)
+      : menu.querySelector('summary');
+    if (!target) return false;
+    window.scrollTo({ top: source.scrollY, behavior: 'instant' });
+    if (!inView(target)) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    target.focus({ preventScroll: true });
+    return true;
   }
 
   function activateEntry(url, fromHistory, main) {
@@ -225,20 +249,23 @@ function enableNavigation() {
     if (fromHistory && restoreNavigationLink()) return;
     main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
+    const heading = anchor?.matches('.case-section') && anchor.querySelector('h2');
     if (fromHistory && positions.has(entry)) {
       window.scrollTo({ top: positions.get(entry), behavior: 'instant' });
+      // Forward can revisit a section after the reader has scrolled past its heading.
+      if (!heading || !inView(heading)) return;
     } else if (anchor) {
-      const heading = anchor.matches('.case-section') && anchor.querySelector('h2');
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      } else {
-        const focusTarget = anchor.hasAttribute('tabindex') ? anchor : anchor.closest('a[href]');
-        focusTarget?.focus({ preventScroll: true });
-      }
       anchor.scrollIntoView({ behavior: 'instant' });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    } else {
+      const focusTarget = anchor.hasAttribute('tabindex') ? anchor : anchor.closest('a[href]');
+      focusTarget?.focus({ preventScroll: true });
     }
   }
 
@@ -316,7 +343,7 @@ function enableNavigation() {
     if (url.search || !routes.has(path)) return;
     event.preventDefault();
     if (url.href !== location.href) {
-      const source = link.matches(returnLinks) ? linkPosition(link) : null;
+      const source = navigationSource(link);
       const { portfolioCard, ...state } = history.state || {};
       if (source || state.portfolioReturnLink || portfolioCard) {
         history.replaceState({ ...state, portfolioReturnLink: source }, '');
