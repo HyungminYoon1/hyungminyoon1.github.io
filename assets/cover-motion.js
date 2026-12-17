@@ -103,7 +103,15 @@ function fiberFlow(context, scene) {
   };
 }
 
-export function mountCover(main, signal, preference) {
+const pauseKey = 'portfolio:cover-paused';
+let paused = false;
+try {
+  paused = localStorage.getItem(pauseKey) === '1';
+} catch {
+  // Keep the current page's preference in memory when storage is unavailable.
+}
+
+export function mountCover(main, signal) {
   const scene = main.querySelector('.cover-scene');
   const strands = scene.querySelector('.fiber-light');
   const gestures = scene.querySelector('.gesture-light');
@@ -116,7 +124,7 @@ export function mountCover(main, signal, preference) {
   const options = { signal };
   let fiber, frame = 0, time = 0, previous, lastFiber = -Infinity;
   let edition = 0;
-  const playing = () => Boolean(fiber) && !signal.aborted && !preference.paused && !document.hidden;
+  const playing = () => Boolean(fiber) && !signal.aborted && !paused && !document.hidden;
   const pointer = pointerLight(scene, gestures, ink, signal, playing, () => time);
 
   function tick(stamp) {
@@ -135,8 +143,8 @@ export function mountCover(main, signal, preference) {
     cancelAnimationFrame(frame);
     previous = undefined;
     if (!fiber) return;
-    main.dataset.motion = preference.paused ? 'paused' : 'playing';
-    const label = preference.paused ? '배경 움직임 재생' : '배경 움직임 일시정지';
+    main.dataset.motion = paused ? 'paused' : 'playing';
+    const label = paused ? '배경 움직임 재생' : '배경 움직임 일시정지';
     control.setAttribute('aria-label', label);
     control.title = label;
     control.hidden = false;
@@ -172,7 +180,16 @@ export function mountCover(main, signal, preference) {
     }
   }
 
-  control.addEventListener('click', () => { preference.paused = !preference.paused; sync(); }, options);
+  control.addEventListener('click', () => {
+    paused = !paused;
+    sync();
+    try {
+      if (paused) localStorage.setItem(pauseKey, '1');
+      else localStorage.removeItem(pauseKey);
+    } catch {
+      // The control stays usable without persistent storage.
+    }
+  }, options);
   portrait.addEventListener('change', orient, options);
   document.addEventListener('visibilitychange', sync, options);
   signal.addEventListener('abort', () => {

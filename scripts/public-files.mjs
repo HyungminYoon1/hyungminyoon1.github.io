@@ -2,6 +2,7 @@ import { publicImagePaths } from './verify-public-image.mjs';
 
 export const publicFiles = Object.freeze([
   'index.html',
+  '404.html',
   'about/index.html',
   'projects/index.html',
   'learning/index.html',

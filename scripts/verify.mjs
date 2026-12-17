@@ -44,7 +44,14 @@ for (const file of publicFiles) {
   assert(text.includes('<meta charset="UTF-8">'), `Missing encoding: ${file}`);
   assert(text.includes('http-equiv="Content-Security-Policy"'), `Missing static-host CSP: ${file}`);
   assert(text.includes('name="referrer" content="no-referrer"'), `Missing referrer policy: ${file}`);
-  assert(!text.includes('content="noindex'), `Draft indexing policy: ${file}`);
+  if (file === '404.html') {
+    assert(text.includes('<meta name="robots" content="noindex">'), 'Do not index the error page.');
+    const main = text.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert(main?.includes('href="/"') && main.includes('href="/projects/"'), 'Missing recovery links.');
+    assert(!/<script\b|http-equiv="refresh"/i.test(text), 'Keep the error page static.');
+  } else {
+    assert(!text.includes('content="noindex'), 'Draft indexing policy: ' + file);
+  }
   assert(!text.includes('개발 기록실'), `Outdated site name: ${file}`);
   assert(!text.includes('백엔드와 AI 응용 개발'), `Outdated field heading: ${file}`);
   assert(!text.includes('프로젝트의 전체 테스트를 다시 실행한 것은 아닙니다'), `Authoring note in public project copy: ${file}`);
@@ -100,8 +107,10 @@ for (const file of htmlFiles) {
 }
 
 const sitemapUrls = [...content.get('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-const pageUrls = htmlFiles.map(file => new URL(file.replace(/(?:^|\/)index\.html$/, '/'), siteOrigin).href);
-assert.deepEqual(sitemapUrls.sort(), pageUrls.sort(), 'Sitemap must list exactly the public HTML pages.');
+assert(htmlFiles.includes('404.html'), 'Publish a custom 404 page.');
+const pageUrls = htmlFiles.filter(file => file !== '404.html')
+  .map(file => new URL(file.replace(/(?:^|\/)index\.html$/, '/'), siteOrigin).href);
+assert.deepEqual(sitemapUrls.sort(), pageUrls.sort(), 'Sitemap must list exactly the indexable HTML pages.');
 const sitemapDirective = 'Sitemap: ' + new URL('/sitemap.xml', siteOrigin).href;
 assert(content.get('robots.txt').split(/\r?\n/).includes(sitemapDirective), 'robots.txt must link to the sitemap.');
 
@@ -170,10 +179,19 @@ for (const [shape, background] of [['wide', 'flow-sculpture'], ['tall', 'flow-sc
   assert.equal(atlas.readUInt32BE(20), scene.tile * Math.ceil(tiles / scene.columns));
 }
 assert(!home.includes('portrait.png') && !home.includes('project-row') && !home.includes('reading-list'));
-assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<figcaption[^>]*>서울사이버대학교 컴퓨터공학과 재학<\/figcaption>/.test(about));
+assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<\/picture>\s*<figcaption[^>]*>서울사이버대학교 컴퓨터공학과 재학<\/figcaption>/.test(about));
 assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 개발자 윤형민입니다.</span></h2>'));
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
+function verifyWebpSources(html, base, small, width, originalWidth) {
+  const picture = [...html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)]
+    .find(([, body]) => body.includes('src="/assets/' + base + '.png"'))?.[1];
+  assert(picture?.includes('<source type="image/webp"'), 'Missing WebP source for ' + base);
+  assert(picture.includes('srcset="/assets/' + small + '.webp ' + width + 'w, /assets/' + base + '.webp ' + originalWidth + 'w"'));
+  assert(picture.includes('sizes="'), 'Missing responsive sizes for ' + base);
+}
+verifyWebpSources(about, 'portrait', 'portrait-small', 270, 540);
+verifyWebpSources(projects, 'nodease-workflow', 'nodease-workflow-card', 960, 1680);
 const profile = about.match(/<section class="about-profile"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
 const contact = profile.match(/<address\b[^>]*>[\s\S]*?<\/address>/)?.[0];
 const projectLink = profile.indexOf('href="/projects/"');
@@ -291,6 +309,11 @@ if (urlFlag) {
     assert.equal(response.status, 404, `Non-public file available: ${privatePath}`);
     httpChecks += 1;
   }
+  const missing = await fetch(new URL('/projects/not-found/', base), { redirect: 'error' });
+  assert.equal(missing.status, 404);
+  assert(missing.headers.get('content-type')?.startsWith('text/html'));
+  assert(Buffer.from(await missing.arrayBuffer()).equals(buffers.get('404.html')));
+  httpChecks += 1;
   const rejected = await fetch(base, { method: 'POST' });
   assert.equal(rejected.status, 405);
   httpChecks += 1;

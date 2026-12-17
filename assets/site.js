@@ -15,7 +15,6 @@ function destination(url) {
   return previous ? new URL(previous, url) : url;
 }
 
-const coverPreference = { paused: false };
 let coverLifetime;
 
 function setUpCover(main) {
@@ -37,7 +36,7 @@ function setUpCover(main) {
     session = current;
     try {
       const { mountCover } = await import('/assets/cover-motion.js');
-      if (!current.signal.aborted) mountCover(main, current.signal, coverPreference);
+      if (!current.signal.aborted) mountCover(main, current.signal);
     } catch {
       current.abort();
     }
@@ -318,13 +317,45 @@ function enableNavigation() {
     }
   }
 
+  // The in-memory positions map is lost on reload. Keep only this tab's last entry and offset.
+  const reloadKey = 'portfolio:reading-position';
+  window.addEventListener('pagehide', () => {
+    if (displayed === '/' || entry !== history.state?.portfolioEntry) return;
+    try {
+      sessionStorage.setItem(reloadKey, JSON.stringify({ entry, top: window.scrollY }));
+    } catch {
+      // Navigation still works when the browser blocks storage.
+    }
+  });
+
+  function restoreReloadPosition() {
+    let saved;
+    try {
+      const value = sessionStorage.getItem(reloadKey);
+      sessionStorage.removeItem(reloadKey);
+      saved = JSON.parse(value);
+    } catch {
+      return;
+    }
+    if (saved?.entry !== entry || !Number.isFinite(saved.top)) return;
+    function restore() {
+      if (saved.entry === entry) window.scrollTo({ top: saved.top, behavior: 'instant' });
+    }
+    // WebKit can still jump to the old fragment during the first frame after pageshow.
+    if (location.hash) requestAnimationFrame(() => requestAnimationFrame(restore));
+    else restore();
+  }
+
   window.addEventListener('pageshow', event => {
+    const navigation = performance.getEntriesByType('navigation')[0];
     const { portfolioFigure, ...state } = history.state || {};
     if (portfolioFigure) {
       history.replaceState(state, '');
       restoreLink('a.figure-image', portfolioFigure);
-    } else if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    } else if (event.persisted || navigation?.type === 'back_forward') {
       restoreNavigationLink();
+    } else if (navigation?.type === 'reload') {
+      restoreReloadPosition();
     }
   });
 

@@ -28,12 +28,12 @@ const server = http.createServer(async (request, response) => {
     if (!name || name.endsWith('/')) name += 'index.html';
     if (name.includes('\\') || !allowed.has(name)) throw new Error('Not public');
   } catch {
-    response.writeHead(404).end('Not found');
-    return;
+    name = null;
   }
   try {
-    const body = await readFile(path.join(root, name));
-    response.writeHead(200, { 'Content-Type': types[path.extname(name)] || 'text/plain; charset=utf-8' });
+    const file = name ?? '404.html';
+    const body = await readFile(path.join(root, file));
+    response.writeHead(name ? 200 : 404, { 'Content-Type': types[path.extname(file)] || 'text/plain; charset=utf-8' });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch {
     response.writeHead(500).end('Run npm run build before starting preview.');

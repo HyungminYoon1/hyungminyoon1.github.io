@@ -46,7 +46,11 @@
   <div class="project-register">
         <article class="project-row" data-project="nodease">
           <a class="project-summary" href="/projects/nodease/" id="nodease-name" aria-labelledby="nodease-title nodease-read">
-            <div class="project-preview"><img src="/assets/nodease-workflow.png" width="1680" height="953" alt="AI가 티켓을 분류하고 승인 여부에 따라 두 경로로 나뉘는 Nodease 편집 화면" loading="lazy" decoding="async"></div>
+            <picture class="project-preview">
+              <source type="image/webp" srcset="/assets/nodease-workflow-card.webp 960w, /assets/nodease-workflow.webp 1680w"
+                sizes="(max-width: 760px) calc(185vw - 133px), min(74vw, 864px)">
+              <img src="/assets/nodease-workflow.png" width="1680" height="953" alt="AI가 티켓을 분류하고 승인 여부에 따라 두 경로로 나뉘는 Nodease 편집 화면" loading="lazy" decoding="async">
+            </picture>
             <div class="project-copy">
               <h2 id="nodease-title">Nodease</h2>
               <p class="project-purpose">사내 문서와 AI 모델을 연결하는 업무 자동화 도구</p>

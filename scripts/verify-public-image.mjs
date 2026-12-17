@@ -3,6 +3,10 @@ import { createHash } from 'node:crypto';
 
 // Each entry identifies one visually reviewed, metadata-free derivative.
 const reviewed = new Map([
+  ['assets/portrait-small.webp', [270, 360, 'f6f4dea0b781c9d6fad816bd0a9aac09a8bcdbdc191dbe94bf7dd6da9f869bbc']],
+  ['assets/portrait.webp', [540, 720, 'b8925b78b05f47578adc1235875ec182f7eaecbc49f00b4bb4889d8489abb641']],
+  ['assets/nodease-workflow-card.webp', [960, 545, '3d0e5611e93fdccbedb8397184b5d2826ba885935027b8ab25d8f0be1a9009e7']],
+  ['assets/nodease-workflow.webp', [1680, 953, '79726db07b2f084e8b5d28c8fed9ceaab087e8e634bf64d4df41c2df058ece00']],
   ['assets/title-about.png', [1184, 224, 'ebd8232aa925726f392c25713c6599d14e848c46eb10f1a814d67e2048c68e15']],
   ['assets/title-about-mobile.png', [454, 228, '4bf47990375ed28bf4f8da90b5615fb965304f05b77f3d655cb54d291ecd943e']],
   ['assets/title-projects.png', [1184, 224, '04c3f82c96072264e92240b1f3710d5f43c2b6fba89ee265a785b65d26abd2fe']],

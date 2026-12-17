@@ -45,7 +45,11 @@
   </h1>
   <section class="about-profile" aria-labelledby="profile-title">
     <figure class="profile-photo" aria-labelledby="profile-caption">
-      <img src="/assets/portrait.png" width="540" height="720" alt="윤형민의 프로필 사진">
+      <picture>
+        <source type="image/webp" srcset="/assets/portrait-small.webp 270w, /assets/portrait.webp 540w"
+          sizes="(max-width: 760px) min(46vw, 185px), 260px">
+        <img src="/assets/portrait.png" width="540" height="720" alt="윤형민의 프로필 사진">
+      </picture>
       <figcaption id="profile-caption">서울사이버대학교 컴퓨터공학과 재학</figcaption>
     </figure>
     <div>
