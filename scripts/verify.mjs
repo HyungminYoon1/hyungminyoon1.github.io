@@ -232,6 +232,8 @@ for (const project of projectIds) {
   }
   const projectNav = study.match(/<nav class="case-bottom"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(projectNav?.includes(`href="/projects/#${project}-name"`), `Return link must lead to the ${project} card`);
+  const breadcrumb = study.match(/<div class="breadcrumb">([\s\S]*?)<\/div>/)?.[1];
+  assert(breadcrumb?.includes(`href="/projects/#${project}-name"`), 'Breadcrumb and bottom link must return to the same card: ' + project);
   const toc = study.match(/<nav class="case-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(toc?.includes('<details open>') && toc.includes('<summary>이 글의 목차</summary>'), 'Missing accessible case contents: ' + project);
   const destinations = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
@@ -258,6 +260,8 @@ for (const project of projectIds) {
 }
 assert(!['203.3', '42.4', '24.5%', '86.3%', '32개'].some(value => projects.includes(value)), 'Keep test results in the case studies');
 const nodease = content.get('projects/nodease/index.html');
+verifyWebpSources(nodease, 'nodease-workflow', 'nodease-workflow-card', 960, 1680);
+assert(nodease.includes('class="figure-image" href="/assets/nodease-workflow.png"'), 'Keep the full Nodease screenshot available.');
 assert.equal((nodease.match(/<figure class="process-diagram"/g) || []).length, 3);
 for (const caption of ['nodease-structure-title', 'nodease-version-title', 'nodease-search-title']) assert(nodease.includes(`id="${caption}"`));
 for (const value of ['203.3ms', '42.4ms', '20회', '합성 지연', '31문항']) assert(nodease.includes(value));

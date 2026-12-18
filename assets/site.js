@@ -57,6 +57,11 @@ if (initial.href !== location.href) {
 
 function setUpContact(main) {
   const contact = main.querySelector('.profile-contact');
+  // WebKit can skip implicit links and cycle back to Copy. The footer survives view changes.
+  for (const link of document.querySelectorAll('.site-footer a')) {
+    if (contact) link.tabIndex = 0;
+    else link.removeAttribute('tabindex');
+  }
   if (!contact) return;
   const address = contact.querySelector('.contact-address');
   const button = contact.querySelector('.contact-copy');
@@ -84,7 +89,7 @@ function setUpContact(main) {
 }
 
 function enableCaseContents() {
-  const compact = matchMedia('(max-width: 850px)');
+  const compact = matchMedia('(max-width: 850px), (pointer: coarse) and (max-height: 480px)');
   let menu;
   let menuTitle;
   let sections = [];
@@ -222,13 +227,15 @@ function enableNavigation() {
   function navigationSource(link) {
     // The sticky contents link can share a destination with the project summary.
     if (link.closest('.case-toc')) return { tocHash: link.hash, scrollY: window.scrollY };
+    // The breadcrumb and bottom link share a destination but have different focus targets.
+    if (link.closest('.breadcrumb')) return { ...linkPosition(link), breadcrumb: true };
     return link.matches(returnLinks) ? linkPosition(link) : null;
   }
 
   function restoreNavigationLink() {
     // Older history entries stored their source card under portfolioCard.
     const source = history.state?.portfolioReturnLink ?? history.state?.portfolioCard;
-    if (!source?.tocHash) return restoreLink(returnLinks, source);
+    if (!source?.tocHash) return restoreLink(source?.breadcrumb ? '.breadcrumb a' : returnLinks, source);
 
     const menu = document.querySelector('.case-toc details');
     if (!menu) return false;
@@ -248,9 +255,10 @@ function enableNavigation() {
     if (fromHistory && restoreNavigationLink()) return;
     main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
-    const heading = anchor?.matches('.case-section') && anchor.querySelector('h2');
-    if (fromHistory && positions.has(entry)) {
-      window.scrollTo({ top: positions.get(entry), behavior: 'instant' });
+    const heading = anchor?.matches('.case-section, .about-note') && anchor.querySelector('h2');
+    const previousTop = positions.get(entry) ?? history.state?.portfolioScrollY;
+    if (fromHistory && Number.isFinite(previousTop)) {
+      window.scrollTo({ top: previousTop, behavior: 'instant' });
       // Forward can revisit a section after the reader has scrolled past its heading.
       if (!heading || !inView(heading)) return;
     } else if (anchor) {
@@ -337,9 +345,14 @@ function enableNavigation() {
     } catch {
       return;
     }
-    if (saved?.entry !== entry || !Number.isFinite(saved.top)) return;
+    if (saved?.entry === entry) restorePagePosition(saved.top);
+  }
+
+  function restorePagePosition(top) {
+    if (!Number.isFinite(top)) return;
+    const target = entry;
     function restore() {
-      if (saved.entry === entry) window.scrollTo({ top: saved.top, behavior: 'instant' });
+      if (target === entry) window.scrollTo({ top, behavior: 'instant' });
     }
     // WebKit can still jump to the old fragment during the first frame after pageshow.
     if (location.hash) requestAnimationFrame(() => requestAnimationFrame(restore));
@@ -353,7 +366,7 @@ function enableNavigation() {
       history.replaceState(state, '');
       restoreLink('a.figure-image', portfolioFigure);
     } else if (event.persisted || navigation?.type === 'back_forward') {
-      restoreNavigationLink();
+      if (!restoreNavigationLink()) restorePagePosition(state.portfolioScrollY);
     } else if (navigation?.type === 'reload') {
       restoreReloadPosition();
     }
@@ -376,9 +389,8 @@ function enableNavigation() {
     if (url.href !== location.href) {
       const source = navigationSource(link);
       const { portfolioCard, ...state } = history.state || {};
-      if (source || state.portfolioReturnLink || portfolioCard) {
-        history.replaceState({ ...state, portfolioReturnLink: source }, '');
-      }
+      // Back can reach this entry after another page reloads and clears the positions map.
+      history.replaceState({ ...state, portfolioReturnLink: source, portfolioScrollY: window.scrollY }, '');
     }
     navigate(url, false);
   });

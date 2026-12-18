@@ -372,7 +372,11 @@ td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; f
   .container, main.container { width: calc(100% - 64px); }
   .case-layout { grid-template-columns: 150px minmax(0,1fr); gap: 25px; }
 }
-@media (max-width: 850px) {
+@media (min-width: 851px) and (pointer: coarse) {
+  .case-toc li { margin-bottom: 0; }
+  .case-toc a { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; word-break: keep-all; text-wrap: balance; }
+}
+@media (max-width: 850px), (pointer: coarse) and (max-height: 480px) {
   .case-layout { display: block; }
   .case-toc { position: static; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 29px; }
   .case-toc ol { display: flex; flex-wrap: wrap; gap: 4px 22px; }
