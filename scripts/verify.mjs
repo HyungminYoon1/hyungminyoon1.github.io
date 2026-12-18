@@ -179,7 +179,11 @@ for (const [shape, background] of [['wide', 'flow-sculpture'], ['tall', 'flow-sc
   assert.equal(atlas.readUInt32BE(20), scene.tile * Math.ceil(tiles / scene.columns));
 }
 assert(!home.includes('portrait.png') && !home.includes('project-row') && !home.includes('reading-list'));
-assert(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<\/picture>\s*<figcaption[^>]*>서울사이버대학교 컴퓨터공학과 재학<\/figcaption>/.test(about));
+const profileCaption = about.match(/<img [^>]*alt="윤형민의 프로필 사진"[^>]*>\s*<\/picture>\s*<figcaption id="profile-caption">([\s\S]*?)<\/figcaption>/)?.[1];
+assert.deepEqual(profileCaption?.split('<br>').map(line => line.trim()), [
+  '서울사이버대학교 컴퓨터공학과 재학',
+  '정보처리기사 취득 · 2026',
+]);
 assert(about.includes('<h2 id="profile-title">안녕하세요. <span>백엔드 개발자 윤형민입니다.</span></h2>'));
 assert(about.includes('<p>AI로 문서를 찾고 반복 업무를 줄이는 도구를 만듭니다.</p>'));
 assert(about.includes('AI 코딩 도구'));
