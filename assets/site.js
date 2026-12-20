@@ -55,13 +55,17 @@ if (initial.href !== location.href) {
   enableNavigation();
 }
 
-function setUpContact(main) {
-  const contact = main.querySelector('.profile-contact');
-  // WebKit can skip implicit links and cycle back to Copy. The footer survives view changes.
+// WebKit can skip implicit links after Copy or Back. The footer survives view changes.
+function setFooterTabOrder(explicit) {
   for (const link of document.querySelectorAll('.site-footer a')) {
-    if (contact) link.tabIndex = 0;
+    if (explicit) link.tabIndex = 0;
     else link.removeAttribute('tabindex');
   }
+}
+
+function setUpContact(main) {
+  const contact = main.querySelector('.profile-contact');
+  setFooterTabOrder(Boolean(contact));
   if (!contact) return;
   const address = contact.querySelector('.contact-address');
   const button = contact.querySelector('.contact-copy');
@@ -114,6 +118,7 @@ function addSectionCopy(section) {
     const url = new URL(pagePath(location.pathname), location.origin);
     url.hash = section.id;
     clearTimeout(timer);
+    status.classList.remove('below');
     status.textContent = '';
     try {
       await navigator.clipboard.writeText(url.href);
@@ -136,6 +141,11 @@ function addSectionCopy(section) {
     } finally {
       copying = false;
     }
+    // Use the gap under the heading if the sticky header or compact contents covers the label.
+    const header = document.querySelector('.site-header');
+    const summary = section.closest('.case-layout').querySelector('.case-toc summary');
+    const edge = Math.max(header.getBoundingClientRect().bottom, summary.getBoundingClientRect().bottom);
+    if (status.getBoundingClientRect().top < edge) status.classList.add('below');
     timer = setTimeout(() => { status.textContent = ''; }, 2200);
   });
 }
@@ -148,6 +158,7 @@ function enableCaseContents() {
   let activeLink;
   let readingLine = 0;
   let anchorTop, layoutWidth, spot;
+  const blocks = 'p, h2, h3, li, tr, figure, .callout, .section-title-index';
 
   function syncMenuTitle() {
     const summary = menu.querySelector('summary');
@@ -162,11 +173,40 @@ function enableCaseContents() {
   function captureSpot(section) {
     const { left, width } = section.getBoundingClientRect();
     const hit = document.elementFromPoint(left + width / 2, anchorTop);
-    const item = hit?.closest('p, h2, h3, li, tr, figure, .callout, .section-title-index');
+    const item = hit?.closest(blocks);
     const block = item && section.contains(item) ? item : section;
     const { top, height } = block.getBoundingClientRect();
     const fraction = Math.max(0, Math.min(1, (anchorTop - top) / height));
-    return { block, fraction };
+    return { section, block, fraction };
+  }
+
+  function alignBlock(block, fraction) {
+    const { top, height } = block.getBoundingClientRect();
+    window.scrollBy({ top: top + height * fraction - anchorTop, behavior: 'instant' });
+  }
+
+  // Only keep a section ID and block index in history, never DOM nodes or article text.
+  function readingPosition() {
+    // A link can be activated before the last scroll event is delivered.
+    markReadingPosition();
+    const top = window.scrollY;
+    if (!spot) return { top };
+    const { section, block, fraction } = spot;
+    const index = [...section.querySelectorAll(blocks)].indexOf(block);
+    return { top, width: layoutWidth, section: section.id, index, fraction };
+  }
+
+  function restorePosition(position) {
+    if (!Number.isFinite(position?.top)) return false;
+    const section = sections.find(item => item.section.id === position.section)?.section;
+    if (section && position.width !== layoutWidth && Number.isFinite(position.fraction)) {
+      const block = section.querySelectorAll(blocks)[position.index];
+      alignBlock(block ?? section, position.fraction);
+    } else {
+      window.scrollTo({ top: position.top, behavior: 'instant' });
+    }
+    markReadingPosition();
+    return true;
   }
 
   function markReadingPosition() {
@@ -195,10 +235,7 @@ function enableCaseContents() {
     const root = document.documentElement;
     readingLine = Math.max(anchorTop + 1, root.clientHeight / 3);
     // Ignore height-only changes from browser toolbars and on-screen keyboards.
-    if (spot && layoutWidth !== root.clientWidth) {
-      const { top, height } = spot.block.getBoundingClientRect();
-      window.scrollBy({ top: top + height * spot.fraction - anchorTop, behavior: 'instant' });
-    }
+    if (spot && layoutWidth !== root.clientWidth) alignBlock(spot.block, spot.fraction);
     layoutWidth = root.clientWidth;
     markReadingPosition();
   }
@@ -230,7 +267,7 @@ function enableCaseContents() {
     event.preventDefault();
   });
 
-  return function setCaseContents(main) {
+  function setCaseContents(main) {
     menu = main.querySelector('.case-toc details');
     activeLink = undefined;
     spot = undefined;
@@ -252,18 +289,20 @@ function enableCaseContents() {
         window.scrollBy({ top: menu.getBoundingClientRect().top - headerBottom, behavior: 'instant' });
       }
     });
-  };
+  }
+
+  return { setCaseContents, readingPosition, restorePosition };
 }
 
 function enableNavigation() {
-  const setCaseContents = enableCaseContents();
+  const { setCaseContents, readingPosition, restorePosition } = enableCaseContents();
   const initialMain = document.querySelector('main');
   setCaseContents(initialMain);
   setUpContact(initialMain);
   let displayed = pagePath(location.pathname);
   let pending;
   const positions = new Map();
-  const returnLinks = '.cover-projects a, a.project-summary, .case-brief a[href^="#"], .case-bottom a';
+  const returnLinks = '.cover-projects a, a.project-summary, .case-brief a[href^="#"], .case-bottom a, .about-profile .text-link, .site-footer a';
   let sequence = 0;
   let entry = currentEntry();
   history.scrollRestoration = 'manual';
@@ -283,6 +322,7 @@ function enableNavigation() {
     if (!position) return false;
     const link = [...document.querySelectorAll(selector)].find(item => item.pathname + item.hash === position.path);
     if (!link) return false;
+    if (link.closest('.site-footer')) setFooterTabOrder(true);
     link.focus({ preventScroll: true });
     const bounds = link.getBoundingClientRect();
     // After a rotation the old position can be outside the viewport.
@@ -319,7 +359,7 @@ function enableNavigation() {
       ? [...menu.querySelectorAll('a')].find(link => link.hash === source.tocHash)
       : menu.querySelector('summary');
     if (!target) return false;
-    window.scrollTo({ top: source.scrollY, behavior: 'instant' });
+    restorePosition(history.state.portfolioPosition ?? { top: source.scrollY });
     if (!inView(target)) target.scrollIntoView({ block: 'center', behavior: 'instant' });
     target.focus({ preventScroll: true });
     return true;
@@ -332,9 +372,8 @@ function enableNavigation() {
     main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
     const heading = anchor?.matches('.case-section, .about-note') && anchor.querySelector('h2');
-    const previousTop = positions.get(entry) ?? history.state?.portfolioScrollY;
-    if (fromHistory && Number.isFinite(previousTop)) {
-      window.scrollTo({ top: previousTop, behavior: 'instant' });
+    const previous = positions.get(entry) ?? history.state?.portfolioPosition ?? { top: history.state?.portfolioScrollY };
+    if (fromHistory && restorePosition(previous)) {
       // Forward can revisit a section after the reader has scrolled past its heading.
       if (!heading || !inView(heading)) return;
     } else if (anchor) {
@@ -352,10 +391,16 @@ function enableNavigation() {
     }
   }
 
-  async function navigate(url, fromHistory) {
+  async function navigate(url, fromHistory, link) {
     pending?.abort();
     const path = pagePath(url.pathname);
-    positions.set(entry, window.scrollY);
+    const position = readingPosition();
+    positions.set(entry, position);
+    if (link && url.href !== location.href) {
+      // Back can reach this entry after another page reloads and clears the positions map.
+      const { portfolioCard, portfolioScrollY, ...state } = history.state || {};
+      history.replaceState({ ...state, portfolioReturnLink: navigationSource(link), portfolioPosition: position }, '');
+    }
     if (displayed === path) {
       activateEntry(url, fromHistory);
       return;
@@ -401,12 +446,12 @@ function enableNavigation() {
     }
   }
 
-  // The in-memory positions map is lost on reload. Keep only this tab's last entry and offset.
+  // The in-memory positions map is lost on reload. Keep only this tab's last entry and position.
   const reloadKey = 'portfolio:reading-position';
   window.addEventListener('pagehide', () => {
     if (displayed === '/' || entry !== history.state?.portfolioEntry) return;
     try {
-      sessionStorage.setItem(reloadKey, JSON.stringify({ entry, top: window.scrollY }));
+      sessionStorage.setItem(reloadKey, JSON.stringify({ entry, ...readingPosition() }));
     } catch {
       // Navigation still works when the browser blocks storage.
     }
@@ -421,14 +466,13 @@ function enableNavigation() {
     } catch {
       return;
     }
-    if (saved?.entry === entry) restorePagePosition(saved.top);
+    if (saved?.entry === entry) restorePagePosition(saved);
   }
 
-  function restorePagePosition(top) {
-    if (!Number.isFinite(top)) return;
+  function restorePagePosition(position) {
     const target = entry;
     function restore() {
-      if (target === entry) window.scrollTo({ top, behavior: 'instant' });
+      if (target === entry) restorePosition(position);
     }
     // WebKit can still jump to the old fragment during the first frame after pageshow.
     if (location.hash) requestAnimationFrame(() => requestAnimationFrame(restore));
@@ -442,7 +486,7 @@ function enableNavigation() {
       history.replaceState(state, '');
       restoreLink('a.figure-image', portfolioFigure);
     } else if (event.persisted || navigation?.type === 'back_forward') {
-      if (!restoreNavigationLink()) restorePagePosition(state.portfolioScrollY);
+      if (!restoreNavigationLink()) restorePagePosition(state.portfolioPosition ?? { top: state.portfolioScrollY });
     } else if (navigation?.type === 'reload') {
       restoreReloadPosition();
     }
@@ -462,13 +506,7 @@ function enableNavigation() {
     const path = pagePath(url.pathname);
     if (url.search || !routes.has(path)) return;
     event.preventDefault();
-    if (url.href !== location.href) {
-      const source = navigationSource(link);
-      const { portfolioCard, ...state } = history.state || {};
-      // Back can reach this entry after another page reloads and clears the positions map.
-      history.replaceState({ ...state, portfolioReturnLink: source, portfolioScrollY: window.scrollY }, '');
-    }
-    navigate(url, false);
+    navigate(url, false, link);
   });
 
   window.addEventListener('popstate', () => {

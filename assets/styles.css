@@ -259,6 +259,7 @@ main.container { width: min(1120px, calc(100% - 80px)); }
   font-size: 12px; line-height: 1.5; border-radius: 5px; color: white; background: var(--project-accent);
 }
 .section-copy-status:not(:empty) { padding: 3px 8px; }
+.section-copy-status.below { bottom: 0; padding-block: 0; line-height: 18px; }
 .section-url { display: block; width: 100%; margin-bottom: 16px; padding: 8px; font-size: 16px; }
 .case-section h3 { font-size: 18px; margin: 25px 0 13px; }
 .case-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }

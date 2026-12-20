@@ -262,8 +262,11 @@ for (const project of projectIds) {
   }
   const thumbnail = image.src.replace(/\.png$/, '-thumb.webp');
   if (project === 'hmmwv' || project === 'web-lab') {
-    assert.equal(image.srcset, thumbnail + ' 480w, ' + image.src + ' ' + image.width + 'w', 'Incorrect card image candidates: ' + project);
-    assert(image.sizes && image.loading === 'lazy', 'Missing responsive card sizing or lazy loading: ' + project);
+    const base = path.parse(image.src).name;
+    verifyWebpSources(link, base, base + '-thumb', 480, image.width);
+    verifyWebpSources(study, base, base + '-thumb', 480, image.width);
+    assert.equal(image.loading, 'lazy', 'Missing lazy loading: ' + project);
+    assert(study.includes('class="figure-image" href="' + image.src + '"'), 'Keep the full PNG available: ' + project);
   }
   const coverLink = coverLinks.find(match => match[1] === pageUrl.pathname);
   if (coverLink) {
@@ -285,6 +288,10 @@ for (const value of ['단일 프로세스', '32개', '자동 재시도 0회', '�
 const readme = await readFile(path.join(root, 'README.md'), 'utf8');
 assert(readme.includes('](' + hmmwvResultsSite + ')'), 'README must link to the HMMWV experiment site.');
 const hmmwv = content.get('projects/hmmwv/index.html');
+const experimentLink = hmmwv.match(/<div class="case-heading">[\s\S]*?<div class="repo-access">([\s\S]*?)<\/div>/)?.[1];
+assert(experimentLink?.includes('href="' + hmmwvResultsSite + '"') && experimentLink.includes('실험 결과 보기')
+  && experimentLink.includes('href="https://github.com/HyungminYoon1/hmmwv-rag-experiment"'),
+  'Offer experiment results and source code together at the start of the HMMWV article.');
 const comparison = hmmwv.match(/<section class="case-section" id="results">([\s\S]*?)<\/section>/)?.[1];
 assert(comparison?.includes('href="' + hmmwvResultsSite + '"'), 'Missing experiment site at the HMMWV comparison');
 assert.equal((hmmwv.match(/<figure class="process-diagram"/g) || []).length, 3);

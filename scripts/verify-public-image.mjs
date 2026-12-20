@@ -25,8 +25,10 @@ const reviewed = new Map([
   ['assets/storeops-approval-thumb.webp', [480, 293, 'a225bab27dc4fb8e213433678b93dca3228c93517299a9a6bd2310f8222c4ce9']],
   ['assets/hmmwv-vehicle.png', [818, 499, '6f826b7777d8678ba851cf147a4158a0695044b863f79a1531369e3656cfe22e']],
   ['assets/hmmwv-vehicle-thumb.webp', [480, 293, '4ea83734441530cd104b3699aed9c82498c89891a19c30b0c550f2a2d0b8e611']],
+  ['assets/hmmwv-vehicle.webp', [818, 499, '2b1730528b317ceb9aeb76c728b583bfeeb3d55bcc42187b7084de25d7248b38']],
   ['assets/web-lab-overview.png', [1360, 1130, 'bebb4aa3e66e80aed115d75557ceb322cf3b46bcf6fa125320e9e94773f5ff07']],
   ['assets/web-lab-overview-thumb.webp', [480, 399, '6d544015b63198d3ab9e36bb78f762fec7c02100e73ccfe2f637dda8f2441460']],
+  ['assets/web-lab-overview.webp', [1360, 1130, 'b489cd8b98e96544a108d75d2b48a701890cb0518ed6b2ad09cf4130c64a02b2']],
   ['assets/hmmwv-manual-cover.png', [918, 1188, '90b603ebaedecd7145e56e8c57e379f400f1fefd82ba6cc2b4a296172c169e1f']],
 ]);
 export const publicImagePaths = Object.freeze([...reviewed.keys()]);
