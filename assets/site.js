@@ -88,6 +88,58 @@ function setUpContact(main) {
   });
 }
 
+function addSectionCopy(section) {
+  const heading = section.querySelector('h2');
+  if (!heading) return;
+  const row = document.createElement('div');
+  row.className = 'section-heading';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'section-copy';
+  button.title = '이 절 링크 복사';
+  button.setAttribute('aria-label', heading.textContent.trim() + ' 링크 복사');
+  button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+    '<path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>';
+  const status = document.createElement('span');
+  status.className = 'section-copy-status';
+  status.setAttribute('role', 'status');
+  heading.before(row);
+  row.append(heading, button, status);
+
+  let timer, copying = false;
+  button.addEventListener('click', async () => {
+    if (copying) return;
+    copying = true;
+    // Always share the selected section, without the previous fragment or query string.
+    const url = new URL(pagePath(location.pathname), location.origin);
+    url.hash = section.id;
+    clearTimeout(timer);
+    status.textContent = '';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = '링크 복사됨';
+    } catch {
+      if (!button.isConnected) return;
+      const field = document.createElement('input');
+      field.className = 'section-url';
+      field.readOnly = true;
+      field.value = url.href;
+      field.setAttribute('aria-label', '이 절의 주소를 직접 복사해 주세요');
+      row.after(field);
+      field.addEventListener('blur', () => field.remove(), { once: true });
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Escape') button.focus({ preventScroll: true });
+      });
+      field.focus({ preventScroll: true });
+      field.select();
+      status.textContent = '직접 복사해 주세요';
+    } finally {
+      copying = false;
+    }
+    timer = setTimeout(() => { status.textContent = ''; }, 2200);
+  });
+}
+
 function enableCaseContents() {
   const compact = matchMedia('(max-width: 850px), (pointer: coarse) and (max-height: 480px)');
   let menu;
@@ -95,6 +147,7 @@ function enableCaseContents() {
   let sections = [];
   let activeLink;
   let readingLine = 0;
+  let anchorTop, layoutWidth, spot;
 
   function syncMenuTitle() {
     const summary = menu.querySelector('summary');
@@ -104,6 +157,18 @@ function enableCaseContents() {
     if (summary.textContent !== title) summary.textContent = title;
   }
 
+  // Keep a point within the paragraph, diagram or table row under the sticky controls.
+  // A pixel offset alone goes stale when text wraps and diagrams change direction.
+  function captureSpot(section) {
+    const { left, width } = section.getBoundingClientRect();
+    const hit = document.elementFromPoint(left + width / 2, anchorTop);
+    const item = hit?.closest('p, h2, h3, li, tr, figure, .callout, .section-title-index');
+    const block = item && section.contains(item) ? item : section;
+    const { top, height } = block.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, (anchorTop - top) / height));
+    return { block, fraction };
+  }
+
   function markReadingPosition() {
     if (!sections.length) return;
     const root = document.documentElement;
@@ -111,6 +176,8 @@ function enableCaseContents() {
     const atBottom = window.scrollY > 0 && Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
     const current = atBottom ? sections.at(-1) : sections.findLast(({ section }) =>
       section.getBoundingClientRect().top <= readingLine);
+    // Some engines scroll to fit the new viewport before dispatching resize.
+    if (root.clientWidth === layoutWidth) spot = current && captureSpot(current.section);
     const link = current?.link;
     if (link === activeLink) return;
     activeLink?.removeAttribute('aria-current');
@@ -124,8 +191,15 @@ function enableCaseContents() {
     // Read the upper third, including anchors below the sticky header and compact menu.
     const padding = getComputedStyle(document.documentElement).scrollPaddingTop;
     const margin = getComputedStyle(sections[0].section).scrollMarginTop;
-    const anchorTop = (parseFloat(padding) || 0) + (parseFloat(margin) || 0);
-    readingLine = Math.max(anchorTop + 1, document.documentElement.clientHeight / 3);
+    anchorTop = (parseFloat(padding) || 0) + (parseFloat(margin) || 0);
+    const root = document.documentElement;
+    readingLine = Math.max(anchorTop + 1, root.clientHeight / 3);
+    // Ignore height-only changes from browser toolbars and on-screen keyboards.
+    if (spot && layoutWidth !== root.clientWidth) {
+      const { top, height } = spot.block.getBoundingClientRect();
+      window.scrollBy({ top: top + height * spot.fraction - anchorTop, behavior: 'instant' });
+    }
+    layoutWidth = root.clientWidth;
     markReadingPosition();
   }
 
@@ -159,10 +233,12 @@ function enableCaseContents() {
   return function setCaseContents(main) {
     menu = main.querySelector('.case-toc details');
     activeLink = undefined;
+    spot = undefined;
     sections = menu ? Array.from(menu.querySelectorAll('a[href^="#"]'), link => ({
       link, section: document.getElementById(link.hash.slice(1)),
     })) : [];
     if (!menu) return;
+    for (const { section } of sections) addSectionCopy(section);
     menuTitle = menu.querySelector('summary').textContent;
     menu.closest('.case-toc').classList.add('compact-ready');
     syncLayout();

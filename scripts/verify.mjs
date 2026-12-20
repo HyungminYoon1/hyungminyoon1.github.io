@@ -12,8 +12,9 @@ const htmlFiles = publicFiles.filter(file => file.endsWith('.html'));
 const siteOrigin = 'https://hyungminyoon1.github.io';
 const journalHome = 'https://devlog-yoon.tistory.com/';
 const hmmwvResultsSite = 'https://hmmwv-rag.hmyoon.com/';
+const webLabSite = 'https://hyungminyoon1.github.io/web-lab/';
 const externalPages = new Set([
-  'https://hyungminyoon1.github.io/web-lab/',
+  webLabSite,
   'https://www.dvidshub.net/image/6823052/humvee',
   journalHome,
   hmmwvResultsSite,
@@ -214,6 +215,7 @@ assert.deepEqual(jungleLinks, [journalHome], 'Link to the blog home once in the 
 assert(!learningMain.includes('https://hyungminyoon1.github.io/web-lab/'), 'Keep the gallery link in the project navigation and footer.');
 const projectIds = [...projects.matchAll(/<article class="project-row" data-project="([^"]+)">/g)].map(match => match[1]);
 assert.deepEqual(projectIds, ['nodease', 'storeops', 'hmmwv', 'web-lab'], 'Project list must follow the case-study order.');
+const demos = { hmmwv: hmmwvResultsSite, 'web-lab': webLabSite };
 const resultSections = { nodease: 'retrieval', storeops: 'verification', hmmwv: 'results' };
 for (const project of projectIds) {
   const card = projects.match(new RegExp('<article class="project-row" data-project="' + project + '">([\\s\\S]*?)</article>'))?.[1];
@@ -224,6 +226,15 @@ for (const project of projectIds) {
   assert(link.includes('aria-labelledby="' + project + '-title ' + project + '-read"') && link.includes('id="' + project + '-read"'),
     'Card must have an accessible name: ' + project);
   assert(project === 'storeops' ? card.includes('GitHub 저장소 비공개') && !card.includes('https://github.com/') : card.includes('https://github.com/'));
+
+  const actions = card.slice(card.indexOf(link) + link.length);
+  const demoLinks = [...actions.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)]
+    .filter(([, href]) => !href.startsWith('https://github.com/'));
+  assert.deepEqual(demoLinks.map(([, href]) => href), demos[project] ? [demos[project]] : [],
+    'Check the service link next to the repository: ' + project);
+  for (const [tag] of demoLinks) {
+    assert(tag.includes('target="_blank"') && tag.includes('rel="noopener noreferrer"') && tag.includes('새 탭'));
+  }
 
   const study = content.get('projects/' + project + '/index.html');
   if (resultSections[project]) {
@@ -239,6 +250,8 @@ for (const project of projectIds) {
   const destinations = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
   const sections = [...study.matchAll(/<section class="case-section" id="([^"]+)"/g)].map(match => match[1]);
   assert(sections.length > 0);
+  const shareable = [...study.matchAll(/<section class="case-section" id="([^"]+)">\s*(?:<span class="section-title-index">[^<]+<\/span>\s*)?<h2>[^<]+<\/h2>/g)];
+  assert.deepEqual(shareable.map(([, id]) => id), sections, 'Each section link needs a titled destination: ' + project);
   assert.deepEqual(destinations, sections, 'Contents must reach each section in reading order: ' + project);
 
   const pageUrl = new URL('/projects/' + project + '/', siteOrigin);

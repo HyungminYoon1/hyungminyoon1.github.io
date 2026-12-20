@@ -105,10 +105,13 @@ function fiberFlow(context, scene) {
 
 const pauseKey = 'portfolio:cover-paused';
 let paused = false;
-try {
-  paused = localStorage.getItem(pauseKey) === '1';
-} catch {
-  // Keep the current page's preference in memory when storage is unavailable.
+
+function readPausePreference() {
+  try {
+    paused = localStorage.getItem(pauseKey) === '1';
+  } catch {
+    // Keep the current page's preference in memory when storage is unavailable.
+  }
 }
 
 export function mountCover(main, signal) {
@@ -189,6 +192,18 @@ export function mountCover(main, signal) {
     } catch {
       // The control stays usable without persistent storage.
     }
+  }, options);
+  // Another tab may have changed the setting while this view was unmounted or cached.
+  function refreshPause() {
+    readPausePreference();
+    sync();
+  }
+  readPausePreference();
+  window.addEventListener('storage', event => {
+    if (event.key === pauseKey || event.key === null) refreshPause();
+  }, options);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) refreshPause();
   }, options);
   portrait.addEventListener('change', orient, options);
   document.addEventListener('visibilitychange', sync, options);
