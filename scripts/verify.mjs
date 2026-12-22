@@ -13,8 +13,14 @@ const siteOrigin = 'https://hyungminyoon1.github.io';
 const journalHome = 'https://devlog-yoon.tistory.com/';
 const hmmwvResultsSite = 'https://hmmwv-rag.hmyoon.com/';
 const webLabSite = 'https://hyungminyoon1.github.io/web-lab/';
+const labApps = new Map([
+  [siteOrigin + '/internet-security-study/', '인터넷보안 학습실'],
+  [siteOrigin + '/engineer-practice/', '정보처리기사 실기 학습실'],
+  [siteOrigin + '/traffic-lab/', '정체 연구소'],
+]);
 const externalPages = new Set([
   webLabSite,
+  ...labApps.keys(),
   'https://www.dvidshub.net/image/6823052/humvee',
   journalHome,
   hmmwvResultsSite,
@@ -288,6 +294,8 @@ for (const value of ['단일 프로세스', '32개', '자동 재시도 0회', '�
 const readme = await readFile(path.join(root, 'README.md'), 'utf8');
 assert(readme.includes('](' + hmmwvResultsSite + ')'), 'README must link to the HMMWV experiment site.');
 const hmmwv = content.get('projects/hmmwv/index.html');
+verifyWebpSources(hmmwv, 'hmmwv-manual-cover', 'hmmwv-manual-cover-small', 476, 918);
+assert(hmmwv.includes('class="figure-image" href="/assets/hmmwv-manual-cover.png"'), 'Keep the full manual cover available.');
 const experimentLink = hmmwv.match(/<div class="case-heading">[\s\S]*?<div class="repo-access">([\s\S]*?)<\/div>/)?.[1];
 assert(experimentLink?.includes('href="' + hmmwvResultsSite + '"') && experimentLink.includes('실험 결과 보기')
   && experimentLink.includes('href="https://github.com/HyungminYoon1/hmmwv-rag-experiment"'),
@@ -300,6 +308,15 @@ for (const value of ['60문항 × 2조건 × 3회차 = 360개 요청', '첫 회�
 for (const value of ['47문항', '24.5%', '86.3%', '26.6%', '80.0%', '답변을 확인한 뒤', 'AI로 검토']) assert(hmmwv.includes(value));
 assert.equal((hmmwv.match(/<dl class="metric-definitions">/g) || []).length, 1, 'Explain evaluation metrics once.');
 assert(hmmwv.indexOf('<dl class="metric-definitions">') < hmmwv.indexOf('<div class="comparison-panel">'), 'Explain metrics before showing their results.');
+const lab = content.get('projects/web-lab/index.html');
+const testing = lab.match(/<section class="case-section" id="testing">([\s\S]*?)<\/section>/)?.[1];
+for (const [url, label] of labApps) {
+  const links = [...testing.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].filter(([, attrs]) => attrs.includes('href="' + url + '"'));
+  assert.equal(links.length, 1, 'Link to each featured app once: ' + label);
+  const [, attrs, text] = links[0];
+  assert.equal(text, label);
+  assert(attrs.includes('target="_blank"') && attrs.includes('rel="noopener noreferrer"') && attrs.includes('새 탭'));
+}
 const summary = JSON.parse(content.get('evidence/storeops-summary.json'));
 assert.equal(summary.original_verification_date, '2026-08-20');
 assert.equal(summary.source.sha256.length, 64);

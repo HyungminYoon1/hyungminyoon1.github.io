@@ -263,6 +263,8 @@ main.container { width: min(1120px, calc(100% - 80px)); }
 .section-url { display: block; width: 100%; margin-bottom: 16px; padding: 8px; font-size: 16px; }
 .case-section h3 { font-size: 18px; margin: 25px 0 13px; }
 .case-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }
+.app-link { color: var(--project-accent); font-weight: 600; white-space: nowrap; }
+.app-link:hover { text-decoration-thickness: 2px; }
 .case-section ul, .case-section ol { font-size: 14px; padding-left: 20px; }
 .case-section li { padding-left: 3px; margin-bottom: 9px; }
 .case-section .tags { padding-left: 0; margin: 20px 0 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 7px; }
@@ -349,6 +351,7 @@ main.container { width: min(1120px, calc(100% - 80px)); }
 .table-wrap { overflow-x: auto; border-top: 1px solid #aeb7c4; margin-block: 21px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e4e9; vertical-align: top; }
+td { word-break: keep-all; }
 th { background: #f3f5f7; color: #627084; font-size: 11px; font-weight: 600; word-break: keep-all; text-wrap: balance; }
 #results td:not(:first-child) { white-space: nowrap; }
 td.metric { color: #315d94; font-family: Consolas, monospace; font-size: 14px; font-weight: 600; }

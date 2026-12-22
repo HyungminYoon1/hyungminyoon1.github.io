@@ -209,6 +209,25 @@ function enableCaseContents() {
     return true;
   }
 
+  function focusReadingPosition() {
+    if (!spot) return false;
+    // Resume keyboard navigation at the visible heading or text, not the start of main.
+    const { section, block } = spot;
+    const heading = section.querySelector('h2');
+    let target = heading;
+    if (heading.getBoundingClientRect().bottom < anchorTop) {
+      target = block === section
+        ? [...section.querySelectorAll(blocks)].find(item => item.getBoundingClientRect().bottom >= anchorTop)
+        : block;
+    }
+    if (!target) return false;
+    // WebKit otherwise skips ordinary links after a programmatically focused paragraph.
+    for (const link of section.querySelectorAll('a[href]:not([tabindex])')) link.tabIndex = 0;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    return true;
+  }
+
   function markReadingPosition() {
     if (!sections.length) return;
     const root = document.documentElement;
@@ -291,11 +310,11 @@ function enableCaseContents() {
     });
   }
 
-  return { setCaseContents, readingPosition, restorePosition };
+  return { setCaseContents, readingPosition, restorePosition, focusReadingPosition, markReadingPosition };
 }
 
 function enableNavigation() {
-  const { setCaseContents, readingPosition, restorePosition } = enableCaseContents();
+  const { setCaseContents, readingPosition, restorePosition, focusReadingPosition, markReadingPosition } = enableCaseContents();
   const initialMain = document.querySelector('main');
   setCaseContents(initialMain);
   setUpContact(initialMain);
@@ -375,9 +394,10 @@ function enableNavigation() {
     const previous = positions.get(entry) ?? history.state?.portfolioPosition ?? { top: history.state?.portfolioScrollY };
     if (fromHistory && restorePosition(previous)) {
       // Forward can revisit a section after the reader has scrolled past its heading.
-      if (!heading || !inView(heading)) return;
+      if (focusReadingPosition() || !heading || !inView(heading)) return;
     } else if (anchor) {
       anchor.scrollIntoView({ behavior: 'instant' });
+      markReadingPosition();
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
@@ -398,7 +418,7 @@ function enableNavigation() {
     positions.set(entry, position);
     if (link && url.href !== location.href) {
       // Back can reach this entry after another page reloads and clears the positions map.
-      const { portfolioCard, portfolioScrollY, ...state } = history.state || {};
+      const { portfolioCard, portfolioScrollY, portfolioFigure, ...state } = history.state || {};
       history.replaceState({ ...state, portfolioReturnLink: navigationSource(link), portfolioPosition: position }, '');
     }
     if (displayed === path) {
@@ -469,10 +489,11 @@ function enableNavigation() {
     if (saved?.entry === entry) restorePagePosition(saved);
   }
 
-  function restorePagePosition(position) {
+  function restorePagePosition(position, resumeReading = false) {
     const target = entry;
     function restore() {
-      if (target === entry) restorePosition(position);
+      if (target !== entry) return;
+      if (restorePosition(position) && resumeReading) focusReadingPosition();
     }
     // WebKit can still jump to the old fragment during the first frame after pageshow.
     if (location.hash) requestAnimationFrame(() => requestAnimationFrame(restore));
@@ -481,12 +502,11 @@ function enableNavigation() {
 
   window.addEventListener('pageshow', event => {
     const navigation = performance.getEntriesByType('navigation')[0];
-    const { portfolioFigure, ...state } = history.state || {};
-    if (portfolioFigure) {
-      history.replaceState(state, '');
-      restoreLink('a.figure-image', portfolioFigure);
-    } else if (event.persisted || navigation?.type === 'back_forward') {
-      if (!restoreNavigationLink()) restorePagePosition(state.portfolioPosition ?? { top: state.portfolioScrollY });
+    const state = history.state || {};
+    if (event.persisted || navigation?.type === 'back_forward') {
+      // Forward can reopen the same image. Keep its return target until a new link is followed.
+      if (restoreLink('a.figure-image', state.portfolioFigure) || restoreNavigationLink()) return;
+      restorePagePosition(state.portfolioPosition ?? { top: state.portfolioScrollY }, true);
     } else if (navigation?.type === 'reload') {
       restoreReloadPosition();
     }
@@ -504,7 +524,9 @@ function enableNavigation() {
     }
     const url = destination(new URL(link.href));
     const path = pagePath(url.pathname);
-    if (url.search || !routes.has(path)) return;
+    // Fragment-only links inherit the current search string, including referral parameters.
+    const sameDocument = url.hash && url.pathname === location.pathname && url.search === location.search;
+    if (!routes.has(path) || (url.search && !sameDocument)) return;
     event.preventDefault();
     navigate(url, false, link);
   });
