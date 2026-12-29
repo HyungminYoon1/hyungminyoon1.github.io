@@ -249,6 +249,7 @@ for (const project of projectIds) {
   }
   const projectNav = study.match(/<nav class="case-bottom"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(projectNav?.includes(`href="/projects/#${project}-name"`), `Return link must lead to the ${project} card`);
+  assert(projectNav.includes('href="#main"'), 'Missing back-to-top link: ' + project);
   const breadcrumb = study.match(/<div class="breadcrumb">([\s\S]*?)<\/div>/)?.[1];
   assert(breadcrumb?.includes(`href="/projects/#${project}-name"`), 'Breadcrumb and bottom link must return to the same card: ' + project);
   const toc = study.match(/<nav class="case-toc"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
