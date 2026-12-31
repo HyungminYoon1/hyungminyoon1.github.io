@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,6 +116,17 @@ for (const file of htmlFiles) {
     assert(allowed.has(destination), `Missing public link: ${file} -> ${raw}`);
     if (resolved.hash) assert(ids.get(destination)?.has(decodeURIComponent(resolved.hash.slice(1))), `Missing anchor: ${file} -> ${raw}`);
     localLinks += 1;
+  }
+}
+
+// Match Git's LF text on both Windows and Linux. A stale header stylesheet can hide both language links.
+for (const asset of ['assets/styles.css', 'assets/site.js']) {
+  const version = createHash('sha256').update(content.get(asset).replaceAll('\r\n', '\n')).digest('hex').slice(0, 12);
+  const url = '/' + asset + '?v=' + version;
+  for (const file of htmlFiles) {
+    if (file === '404.html' && asset.endsWith('.js')) continue;
+    const references = [...linkTargets(content.get(file))].filter(target => target.split('?')[0] === '/' + asset);
+    assert.deepEqual(references, [url], 'Use ' + url + ' in ' + file);
   }
 }
 
