@@ -1,5 +1,8 @@
 // Each view is also an ordinary static page for direct visits and links.
-const routes = new Set(['/', '/about/', '/projects/', '/learning/', '/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/', '/projects/web-lab/']);
+const english = document.documentElement.lang === 'en';
+const prefix = english ? '/en' : '';
+const koreanQuery = !english && new URLSearchParams(location.search).get('lang') === 'ko' ? '?lang=ko' : '';
+const routes = new Set(['/', '/about/', '/projects/', '/learning/', '/projects/nodease/', '/projects/storeops/', '/projects/hmmwv/', '/projects/web-lab/'].map(path => prefix + path));
 const previousSections = new Map([
   ['#intro', '/about/'], ['#projects', '/projects/'], ['#cases', '/projects/'],
   ['#learning', '/learning/'], ['#approach', '/about/#approach'],
@@ -11,8 +14,34 @@ function pagePath(pathname) {
 
 function destination(url) {
   const path = pagePath(url.pathname);
-  const previous = path === '/' && previousSections.get(url.hash);
-  return previous ? new URL(previous, url) : url;
+  const previous = path === prefix + '/' && previousSections.get(url.hash);
+  if (!previous) return url;
+  const target = new URL(prefix + previous, url);
+  target.search = koreanQuery;
+  return target;
+}
+
+// Carry an explicit Korean choice on portfolio links, including links opened in a new tab.
+// Leave assets, downloads, WEB LAB and fragment-only links alone.
+function keepLanguage(root) {
+  if (!koreanQuery) return;
+  for (const link of root.querySelectorAll('a[href^="/"]:not([hreflang])')) {
+    if (routes.has(link.pathname)) link.search = koreanQuery;
+  }
+}
+
+function syncLanguageSwitch() {
+  const link = document.querySelector('.language-switch');
+  if (!link) return;
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + link.hreflang + '"]');
+  if (!alternate) return;
+  const target = new URL(alternate.href);
+  // A reader can scroll away from a deep link without changing the address bar.
+  const current = document.querySelector('.case-toc a[aria-current="location"]');
+  const anchor = document.getElementById(location.hash.slice(1));
+  if (current) target.hash = current.hash;
+  else if (anchor && !anchor.matches('.case-section')) target.hash = location.hash;
+  link.href = target.href;
 }
 
 let coverLifetime;
@@ -51,8 +80,10 @@ const initial = destination(new URL(location.href));
 if (initial.href !== location.href) {
   location.replace(initial);
 } else {
+  keepLanguage(document);
   setUpCover(document.querySelector('main'));
   enableNavigation();
+  syncLanguageSwitch();
 }
 
 // WebKit can skip implicit links after Copy or Back. The footer survives view changes.
@@ -80,12 +111,12 @@ function setUpContact(main) {
     status.textContent = '';
     try {
       await navigator.clipboard.writeText(address.textContent.trim());
-      status.textContent = '복사됨';
+      status.textContent = english ? 'Copied' : '복사됨';
       feedbackTimer = setTimeout(() => { status.textContent = ''; }, 2000);
     } catch {
       if (!contact.isConnected) return;
       window.getSelection()?.selectAllChildren(address);
-      status.textContent = '주소를 직접 복사해 주세요.';
+      status.textContent = english ? 'Please copy the selected address.' : '주소를 직접 복사해 주세요.';
     } finally {
       copying = false;
     }
@@ -100,8 +131,9 @@ function addSectionCopy(section) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'section-copy';
-  button.title = '이 절 링크 복사';
-  button.setAttribute('aria-label', heading.textContent.trim() + ' 링크 복사');
+  button.title = english ? 'Copy section link' : '이 절 링크 복사';
+  const title = heading.textContent.trim();
+  button.setAttribute('aria-label', english ? 'Copy link to ' + title : title + ' 링크 복사');
   button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
     '<path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>';
   const status = document.createElement('span');
@@ -114,22 +146,22 @@ function addSectionCopy(section) {
   button.addEventListener('click', async () => {
     if (copying) return;
     copying = true;
-    // Always share the selected section, without the previous fragment or query string.
-    const url = new URL(pagePath(location.pathname), location.origin);
+    // Share just this section and any explicit language choice, without referral parameters.
+    const url = new URL(pagePath(location.pathname) + koreanQuery, location.origin);
     url.hash = section.id;
     clearTimeout(timer);
     status.classList.remove('below');
     status.textContent = '';
     try {
       await navigator.clipboard.writeText(url.href);
-      status.textContent = '링크 복사됨';
+      status.textContent = english ? 'Link copied' : '링크 복사됨';
     } catch {
       if (!button.isConnected) return;
       const field = document.createElement('input');
       field.className = 'section-url';
       field.readOnly = true;
       field.value = url.href;
-      field.setAttribute('aria-label', '이 절의 주소를 직접 복사해 주세요');
+      field.setAttribute('aria-label', english ? 'Copy this section URL' : '이 절의 주소를 직접 복사해 주세요');
       row.after(field);
       field.addEventListener('blur', () => field.remove(), { once: true });
       field.addEventListener('keydown', event => {
@@ -137,7 +169,7 @@ function addSectionCopy(section) {
       });
       field.focus({ preventScroll: true });
       field.select();
-      status.textContent = '직접 복사해 주세요';
+      status.textContent = english ? 'Copy manually' : '직접 복사해 주세요';
     } finally {
       copying = false;
     }
@@ -163,7 +195,7 @@ function enableCaseContents() {
   function syncMenuTitle() {
     const summary = menu.querySelector('summary');
     const title = activeLink && !menu.open
-      ? '목차 · ' + activeLink.textContent.replace(/\s+/g, ' ').trim()
+      ? (english ? 'Contents · ' : '목차 · ') + activeLink.textContent.replace(/\s+/g, ' ').trim()
       : menuTitle;
     if (summary.textContent !== title) summary.textContent = title;
   }
@@ -243,6 +275,7 @@ function enableCaseContents() {
     link?.setAttribute('aria-current', 'location');
     activeLink = link;
     syncMenuTitle();
+    syncLanguageSwitch();
   }
 
   function measureReadingLine() {
@@ -387,6 +420,7 @@ function enableNavigation() {
   function activateEntry(url, fromHistory, main) {
     if (!fromHistory && url.href !== location.href) history.pushState(null, '', url);
     entry = currentEntry();
+    syncLanguageSwitch();
     if (fromHistory && restoreNavigationLink()) return;
     main?.focus({ preventScroll: true });
     const anchor = document.getElementById(url.hash.slice(1));
@@ -437,21 +471,22 @@ function enableNavigation() {
       }
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
       const main = next.querySelector('main#main');
-      if (!main || !next.body.dataset.view) throw new Error('Missing portfolio content');
+      if (!main || !next.body.dataset.view || next.documentElement.lang !== document.documentElement.lang) throw new Error('Missing portfolio content');
       if (request.signal.aborted) return;
 
       document.title = next.title;
-      const pageMetadata = 'meta[name="description"], meta[property^="og:"]';
+      const pageMetadata = 'meta[name="description"], meta[property^="og:"], link[rel="alternate"]';
       for (const tag of document.head.querySelectorAll(pageMetadata)) tag.remove();
       document.head.append(...next.head.querySelectorAll(pageMetadata));
       document.body.dataset.view = next.body.dataset.view;
       if (next.body.dataset.project) document.body.dataset.project = next.body.dataset.project;
       else delete document.body.dataset.project;
-      for (const link of document.querySelectorAll('.site-header a')) {
-        const current = next.querySelector('.site-header a[href="' + link.getAttribute('href') + '"]')?.getAttribute('aria-current');
+      for (const link of document.querySelectorAll('.brand, .site-nav a')) {
+        const current = next.querySelector('.site-header a[href="' + link.pathname + '"]')?.getAttribute('aria-current');
         if (current) link.setAttribute('aria-current', current);
         else link.removeAttribute('aria-current');
       }
+      keepLanguage(main);
       document.querySelector('main').replaceWith(main);
       setUpCover(main);
       setCaseContents(main);
@@ -469,7 +504,7 @@ function enableNavigation() {
   // The in-memory positions map is lost on reload. Keep only this tab's last entry and position.
   const reloadKey = 'portfolio:reading-position';
   window.addEventListener('pagehide', () => {
-    if (displayed === '/' || entry !== history.state?.portfolioEntry) return;
+    if (displayed === prefix + '/' || entry !== history.state?.portfolioEntry) return;
     try {
       sessionStorage.setItem(reloadKey, JSON.stringify({ entry, ...readingPosition() }));
     } catch {
@@ -526,7 +561,7 @@ function enableNavigation() {
     const path = pagePath(url.pathname);
     // Fragment-only links inherit the current search string, including referral parameters.
     const sameDocument = url.hash && url.pathname === location.pathname && url.search === location.search;
-    if (!routes.has(path) || (url.search && !sameDocument)) return;
+    if (!routes.has(path) || (url.search !== koreanQuery && !sameDocument)) return;
     event.preventDefault();
     navigate(url, false, link);
   });

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { publicFiles } from './public-files.mjs';
 import { contactAddress, contactPage, findUnapprovedEmail } from './publication-files.mjs';
 import { verifyPublicImage } from './verify-public-image.mjs';
@@ -47,7 +48,8 @@ for (const file of publicFiles) {
   assert(!/(?<![A-Za-z0-9])01[016789][- ]?\d{3,4}[- ]?\d{4}(?![A-Za-z0-9])/.test(text), `Phone number: ${file}`);
   assert(!/AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/.test(text), `Credential pattern: ${file}`);
   if (!file.endsWith('.html')) continue;
-  assert(text.includes('<html lang="ko">'), `Missing language: ${file}`);
+  const english = file.startsWith('en/');
+  assert(text.includes(english ? '<html lang="en">' : '<html lang="ko">'), `Missing language: ${file}`);
   assert(text.includes('<meta charset="UTF-8">'), `Missing encoding: ${file}`);
   assert(text.includes('http-equiv="Content-Security-Policy"'), `Missing static-host CSP: ${file}`);
   assert(text.includes('name="referrer" content="no-referrer"'), `Missing referrer policy: ${file}`);
@@ -55,6 +57,8 @@ for (const file of publicFiles) {
     assert(text.includes('<meta name="robots" content="noindex">'), 'Do not index the error page.');
     const main = text.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert(main?.includes('href="/"') && main.includes('href="/projects/"'), 'Missing recovery links.');
+    assert(main.includes('lang="en"') && main.includes('href="/en/"') && main.includes('href="/en/projects/"'));
+    assert(text.includes('href="/?lang=ko" lang="ko"') && text.includes('href="/en/" lang="en"'), 'Provide both language home links.');
     assert(!/<script\b|http-equiv="refresh"/i.test(text), 'Keep the error page static.');
   } else {
     assert(!text.includes('content="noindex'), 'Draft indexing policy: ' + file);
@@ -62,9 +66,10 @@ for (const file of publicFiles) {
   assert(!text.includes('개발 기록실'), `Outdated site name: ${file}`);
   assert(!text.includes('백엔드와 AI 응용 개발'), `Outdated field heading: ${file}`);
   assert(!text.includes('프로젝트의 전체 테스트를 다시 실행한 것은 아닙니다'), `Authoring note in public project copy: ${file}`);
-  assert(/<title>[^<]+ \| 개발 포트폴리오<\/title>/.test(text), `Unexpected site title: ${file}`);
+  const title = text.match(/<title>([^<]+)<\/title>/)?.[1];
+  assert(title?.endsWith(english ? ' | Hyungmin Yoon’s Portfolio' : ' | 개발 포트폴리오'), `Unexpected site title: ${file}`);
   const navigation = text.match(/<nav\b[\s\S]*?<\/nav>/)?.[0] || '';
-  for (const label of ['소개', '프로젝트', '학습 기록']) {
+  for (const label of english ? ['About', 'Projects', 'Learning'] : ['소개', '프로젝트', '학습 기록']) {
     assert(navigation.includes(`>${label}</a>`), `Missing navigation label ${label}: ${file}`);
   }
   assert.equal((text.match(/<h1\b/g) || []).length, 1, `Expected one main heading: ${file}`);
@@ -81,7 +86,7 @@ for (const file of publicFiles) {
     if (figure[1].includes('class="project-figure"')) {
       const link = figure[2].match(/<a class="figure-image"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
       assert(link && link[1].startsWith('/assets/') && link[2].includes('<img '), `Missing original image link: ${file}`);
-      assert.equal(link[2].replace(/<[^>]+>/g, '').trim(), '크게 보기', `Missing visible image link label: ${file}`);
+      assert.equal(link[2].replace(/<[^>]+>/g, '').trim(), english ? 'View full size' : '크게 보기', `Missing visible image link label: ${file}`);
     }
   }
 }
@@ -133,8 +138,9 @@ function verifySharePreview(html, pageUrl, type, image) {
     assert(preview.get(key)?.trim(), 'Missing ' + key + ' in ' + pageUrl.pathname);
   }
   assert.equal(preview.get('og:type'), type);
-  assert.equal(preview.get('og:locale'), 'ko_KR');
-  assert.equal(preview.get('og:site_name'), '윤형민 개발 포트폴리오');
+  const english = pageUrl.pathname.startsWith('/en/');
+  assert.equal(preview.get('og:locale'), english ? 'en_US' : 'ko_KR');
+  assert.equal(preview.get('og:site_name'), english ? 'Hyungmin Yoon’s Developer Portfolio' : '윤형민 개발 포트폴리오');
   assert.equal(preview.get('og:url'), pageUrl.href);
   assert(allowed.has(image.src.slice(1)), 'Unpublished preview image: ' + image.src);
   assert.equal(preview.get('og:image'), new URL(image.src, pageUrl).href);
@@ -143,6 +149,73 @@ function verifySharePreview(html, pageUrl, type, image) {
   assert.equal(preview.get('og:image:height'), image.height);
   return preview;
 }
+
+// Exercise the early language decision with no cookies, storage or network.
+const entryUrl = siteOrigin + '/projects/hmmwv/';
+for (const [languages, language, search, redirect] of [
+  [['ko'], 'ko', '', false],
+  [['KO-kr', 'en'], 'KO-kr', '', false],
+  [['ja-JP', 'ko-KR'], 'ja-JP', '', true],
+  [['en'], 'en', '?lang=ko', false],
+  [[], 'ko-KR', '', false],
+  [undefined, 'fr-FR', '?ref=notes', true],
+  [[], '', '', true],
+]) {
+  let destination;
+  const initial = entryUrl + search + '#results';
+  runInNewContext(content.get('assets/language.js'), {
+    URL, navigator: { languages, language },
+    location: { href: initial, replace(url) { destination = url.href; } },
+    document: { querySelector: () => ({ href: siteOrigin + '/en/projects/hmmwv/' }) },
+  });
+  assert.equal(destination, redirect ? initial.replace('/projects/', '/en/projects/') : undefined);
+}
+
+// Language pairs must keep the same sections, destinations, images and measured results.
+for (const file of htmlFiles.filter(file => file.startsWith('en/'))) {
+  const original = file.slice(3);
+  const route = '/' + original.replace(/index\.html$/, '');
+  const ko = content.get(original);
+  const en = content.get(file);
+  for (const [lang, html] of [['ko', ko], ['en', en]]) {
+    const picker = html.match(/<div class="language-picker" role="group"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    assert(picker, 'Missing language selector in ' + file);
+    const codes = [...picker.matchAll(/<(a|span)\b[^>]* lang="(ko|en)"[^>]*>(KO|EN)/g)];
+    assert.deepEqual(codes.map(([, , code, label]) => [code, label]), [['ko', 'KO'], ['en', 'EN']]);
+    for (const [tag, element, code] of codes) {
+      assert.equal(element, lang === code ? 'span' : 'a');
+      assert.equal(tag.includes('aria-current="true"'), lang === code);
+      if (code !== lang) assert(tag.includes('hreflang="' + code + '"'));
+    }
+    assert(html.includes('<link rel="alternate" hreflang="ko" href="' + route + '?lang=ko">'));
+    assert(html.includes('<link rel="alternate" hreflang="en" href="/en' + route + '">'));
+    assert(html.includes('<link rel="alternate" hreflang="x-default" href="' + route + '">'));
+  }
+  assert(ko.includes('<a class="language-switch" href="/en' + route + '" lang="en"'));
+  assert(en.includes('<a class="language-switch" href="' + route + '?lang=ko" lang="ko"'));
+  assert(ko.indexOf('<script src="/assets/language.js"></script>') > 0 && ko.indexOf('language.js') < ko.indexOf('</head>'));
+  assert(!en.includes('language.js'), 'Explicit English URLs must never redirect back.');
+  assert(!/[가-힣]/.test(en.replace(/<a class="language-switch"[^>]*>[\s\S]*?<\/a>/, '')), 'Untranslated text in ' + file);
+  assert.deepEqual([...ids.get(file)], [...ids.get(original)], 'Mismatched anchors in ' + file);
+  const pageLinks = html => [...linkTargets(html.slice(html.indexOf('<body')).replace(/<a class="language-switch"[^>]*>/, ''))];
+  const expected = pageLinks(ko).map(href => /^\/(?!assets\/)/.test(href) ? '/en' + href : href);
+  assert.deepEqual(pageLinks(en), expected, 'Mismatched destinations in ' + file);
+  const measures = html => html.match(/\d+\.\d+(?=%|\s*ms)/g);
+  assert.deepEqual(measures(en), measures(ko), 'Mismatched metrics in ' + file);
+  const image = ko.match(/property="og:image" content="https:\/\/[^/]+([^"]+)"/)[1];
+  const preview = verifySharePreview(en, new URL('/en' + route, siteOrigin),
+    /<body [^>]*data-project=/.test(ko) ? 'article' : 'website', {
+      src: image, width: ko.match(/property="og:image:width" content="(\d+)"/)[1],
+      height: ko.match(/property="og:image:height" content="(\d+)"/)[1],
+    });
+  assert.equal(preview.get('og:description'), en.match(/<meta name="description" content="([^"]+)">/)?.[1]);
+}
+assert.equal(htmlFiles.filter(file => file.startsWith('en/')).length * 2 + 1, htmlFiles.length);
+const englishProfile = content.get('en/' + contactPage);
+assert(englishProfile.includes('Seoul Cyber University') && englishProfile.includes('Engineer Information Processing · 2026'));
+assert(englishProfile.includes(`<strong class="contact-address">${contactAddress}</strong>`) && !englishProfile.includes('mailto:'));
+assert(content.get('en/projects/storeops/index.html').includes('currently offline'));
+assert(content.get('en/projects/web-lab/index.html').includes('21 web apps'));
 
 const home = content.get('index.html');
 const about = content.get(contactPage);
@@ -293,6 +366,7 @@ assert.equal((storeops.match(/<figure class="process-diagram"/g) || []).length, 
 for (const value of ['storeops-approval-title', 'storeops-outcome-title', 'OUTCOME_UNKNOWN', '자동 재실행 차단', '검사 통과 후 실행']) assert(storeops.includes(value));
 for (const value of ['단일 프로세스', '32개', '자동 재시도 0회', '현재는 운영 중지']) assert(storeops.includes(value));
 const readme = await readFile(path.join(root, 'README.md'), 'utf8');
+assert(readme.includes('](' + siteOrigin + '/en/)'), 'Link the English portfolio from the README.');
 assert(readme.includes('](' + hmmwvResultsSite + ')'), 'README must link to the HMMWV experiment site.');
 const hmmwv = content.get('projects/hmmwv/index.html');
 verifyWebpSources(hmmwv, 'hmmwv-manual-cover', 'hmmwv-manual-cover-small', 476, 918);
@@ -321,6 +395,13 @@ for (const [url, label] of labApps) {
 const summary = JSON.parse(content.get('evidence/storeops-summary.json'));
 assert.equal(summary.original_verification_date, '2026-08-20');
 assert.equal(summary.source.sha256.length, 64);
+const englishSummary = JSON.parse(content.get('en/evidence/storeops-summary.json'));
+for (const field of ['summary_created_on', 'original_verification_date', 'source']) {
+  assert.deepEqual(englishSummary[field], summary[field]);
+}
+assert.equal(englishSummary.cases.length, summary.cases.length);
+assert.equal(englishSummary.excluded_claims.length, summary.excluded_claims.length);
+assert(!/[가-힣]/.test(JSON.stringify(englishSummary)));
 
 async function listFiles(directory, prefix = '') {
   const found = [];

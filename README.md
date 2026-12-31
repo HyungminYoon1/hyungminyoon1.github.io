@@ -2,7 +2,7 @@
 
 백엔드와 AI 응용 서비스를 개발하는 윤형민입니다.
 
-[포트폴리오 보기](https://hyungminyoon1.github.io/) · [개발자 소개](https://hyungminyoon1.github.io/about/)
+[포트폴리오 보기](https://hyungminyoon1.github.io/) · [개발자 소개](https://hyungminyoon1.github.io/about/) · [Portfolio in English](https://hyungminyoon1.github.io/en/)
 
 ## 프로젝트
 

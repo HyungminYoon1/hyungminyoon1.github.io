@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="When staff ask what to reorder, StoreOps checks inventory records and store manuals before suggesting the next step. I designed it to save a draft only after a staff member reviews the items and quantities and approves the proposal.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hyungmin Yoon’s Developer Portfolio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://hyungminyoon1.github.io/en/projects/storeops/">
+  <meta property="og:title" content="StoreOps · From an inventory question to a draft reorder">
+  <meta property="og:description" content="When staff ask what to reorder, StoreOps checks inventory records and store manuals before suggesting the next step. I designed it to save a draft only after a staff member reviews the items and quantities and approves the proposal.">
+  <meta property="og:image" content="https://hyungminyoon1.github.io/assets/storeops-approval.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="780">
+  <meta property="og:image:alt" content="StoreOps approval screen showing the products and quantities in a proposed reorder">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#10151e">
+  <title>StoreOps | Hyungmin Yoon’s Portfolio</title>
+  <link rel="alternate" hreflang="ko" href="/projects/storeops/?lang=ko">
+  <link rel="alternate" hreflang="en" href="/en/projects/storeops/">
+  <link rel="alternate" hreflang="x-default" href="/projects/storeops/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body data-view="storeops" data-project="storeops">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/en/" aria-label="Hyungmin Yoon, portfolio home"><img class="brand-mark" src="/assets/favicon.svg" width="40" height="40" alt=""><span>Hyungmin Yoon</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/en/about/">About</a>
+      <a href="/en/projects/" aria-current="location">Projects</a>
+      <a href="/en/learning/">Learning</a>
+    </nav>
+    <div class="language-picker" role="group" aria-label="Language">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <a class="language-switch" href="/projects/storeops/?lang=ko" lang="ko" hreflang="ko" aria-label="KO · 한국어로 보기">KO</a>
+      <span lang="en" aria-current="true">EN<span class="sr-only"> English</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="main" tabindex="-1">
+  <div class="breadcrumb"><a href="/en/projects/#storeops-name">Projects</a><span aria-hidden="true">/</span><span>StoreOps</span></div>
+  <div class="case-heading">
+    <p class="case-kicker">StoreOps / Personal project</p>
+    <h1>From an inventory question to a draft reorder</h1>
+    <p class="lead">When staff ask what to reorder, StoreOps checks inventory records and store manuals before suggesting the next step. I designed it to save a draft only after a staff member reviews the items and quantities and approves the proposal.</p>
+    <div class="repo-access"><span class="repo-private">Private GitHub repository</span></div>
+  </div>
+  <section class="case-brief" aria-label="Project summary">
+    <dl>
+      <div>
+        <dt>Goal</dt>
+        <dd>Require approval before creating a draft and prevent duplicate actions when requests are repeated or responses go missing.</dd>
+      </div>
+      <div>
+        <dt>Benefit</dt>
+        <dd>Staff decide which items to reorder and in what quantities, with fewer duplicate drafts to clean up.</dd>
+      </div>
+      <div>
+        <dt>Results</dt>
+        <dd>In a single-process test with a simulated tool on August 20, 2026, 32 identical requests sent at once produced <strong>one draft</strong>. When the outcome was unknown, the system made <strong>zero automatic retries</strong>.
+          <a class="text-link" href="#verification">See the concurrency test results</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <dl class="case-meta"><div><dt>My role</dt><dd>Personal project / Approval and tool execution</dd></div><div><dt>Data and status</dt><dd>Synthetic store data / Currently offline</dd></div><div><dt>Tools and technologies</dt><dd>Java, Spring Boot, MCP, PostgreSQL, React</dd></div></dl>
+  <div class="case-layout">
+    <nav class="case-toc" aria-label="Contents">
+      <p>On this page</p>
+      <details open>
+        <summary>Contents</summary>
+        <ol><li><a href="#overview"><span class="mono">01</span> &nbsp;The workflow</a></li><li><a href="#approval"><span class="mono">02</span> &nbsp;Approval checks</a></li><li><a href="#unknown"><span class="mono">03</span> &nbsp;Unknown outcomes</a></li><li><a href="#verification"><span class="mono">04</span> &nbsp;Test setup and results</a></li><li><a href="#sources"><span class="mono">05</span> &nbsp;Status and records</a></li></ol>
+      </details>
+      <div class="toc-bottom">Each section covers a problem, how I approached it and what I tested.</div>
+    </nav>
+    <article class="case-content">
+<section class="case-section" id="overview"><span class="section-title-index">01 / Overview</span><h2>Giving store staff the final say</h2><p>StoreOps can show low-stock items immediately. Creating a draft changes the store’s records, so I added an approval step that lets a staff member check each item and quantity first.</p>
+<figure class="project-figure" aria-labelledby="storeops-screen-caption">
+  <a class="figure-image" href="/assets/storeops-approval.png" aria-label="View full size image. StoreOps approval screen showing the products and quantities in a proposed reorder">
+    <img src="/assets/storeops-approval.png" width="1280" height="780" alt="StoreOps approval screen showing the products and quantities in a proposed reorder" loading="lazy" decoding="async">
+    <span class="figure-action" aria-hidden="true">View full size</span>
+  </a>
+  <figcaption id="storeops-screen-caption">The approval screen with synthetic store data. Staff can review items and quantities, then approve the draft or reject the proposal.</figcaption>
+</figure>
+<p>I used simulated inventory, users and sales. Even approved drafts only go to the test store. I looked at two situations separately. What if the same proposal arrives twice? What if a response goes missing during execution?</p><ul class="tags" aria-label="Technologies"><li>Java</li><li>Spring Boot</li><li>MCP</li><li>PostgreSQL</li><li>Row-level security</li><li>React</li></ul>
+<figure class="process-diagram" aria-labelledby="storeops-approval-title">
+  <figcaption id="storeops-approval-title"><span class="diagram-label">From lookup to execution</span><strong>AI proposes a reorder and the server checks approval before acting</strong></figcaption>
+  <ol class="diagram-pipeline four-steps">
+    <li><span class="step-number">1</span><strong>Check store data</strong><span>Look up sales, stock risks and manuals</span></li>
+    <li><span class="step-number">2</span><strong>Save the proposal</strong><span>Record the proposed action and tool arguments</span></li>
+    <li class="step-emphasis"><span class="step-number">3</span><strong>Ask for approval</strong><span>Recheck permissions and proposal details on the server</span></li>
+    <li><span class="step-number">4</span><strong>Run after validation</strong><span>Create a test draft through MCP</span></li>
+  </ol>
+  <p class="diagram-branch-label">When the process stops at step 3</p>
+  <ul class="diagram-branches two-branches no-connectors">
+    <li><strong>A permission, version, expiry or argument check fails</strong><span>Stop before invoking the tool</span></li>
+    <li><strong>The same request ID arrives again</strong><span>Look up the existing status without starting another run</span></li>
+  </ul>
+  <dl class="diagram-roles"><div><dt>Interface</dt><dd>React / Queries and approvals</dd></div><div><dt>Approval</dt><dd>Java / Spring Boot</dd></div><div><dt>Storage</dt><dd>PostgreSQL / Proposals and execution history</dd></div></dl>
+  <p class="diagram-takeaway">The server checks the user’s permissions and the proposal at the moment of approval. Both checks must pass before the tool runs.</p>
+  <p class="diagram-scope">The Model Context Protocol (MCP) lets an AI system use functions from other programs as tools. Here, the only write is a test draft. No real orders or payments are sent.</p>
+</figure></section>
+<section class="case-section" id="approval"><span class="section-title-index">02 / Authorization</span><h2>Rechecking permissions and proposal status at approval</h2><p>Permissions can change after a proposal is created, or another request may go through first. I had the approval service recheck the user’s current store permissions, the proposal version, the expiry time and the arguments for the tool.</p><div class="table-wrap"><table><caption class="sr-only">Checks at approval time</caption><thead><tr><th scope="col">Check</th><th scope="col">What it prevents</th></tr></thead><tbody><tr><td>Current user and store permissions</td><td>Unauthorized approval or access to another store</td></tr><tr><td>Proposal status and expected version</td><td>Running a changed or completed proposal as a new request</td></tr><tr><td>Expiry and argument hash</td><td>Executing an expired proposal or using different arguments from those approved</td></tr><tr><td>Matching request ID</td><td>Starting another run when the same approval request arrives again</td></tr></tbody></table></div>
+<h3>Keeping approval logic separate from HTTP and database access</h3><p>I put approval decisions and execution state in a Java service, with separate layers for HTTP requests and database access. I checked organization and store boundaries and used row-level security in the database.</p><p>Through MCP, I connected tools for sales summaries, stock risk checks and draft reorders. Before each call, I checked the tool name, argument format and permitted actions.</p></section>
+<section class="case-section" id="unknown"><span class="section-title-index">03 / Failure handling</span><h2>Preventing retries when the outcome is unknown</h2><p>A tool can finish the job even if its response never arrives. Retrying in that situation could create a duplicate draft. I added a third state for unknown outcomes alongside success and confirmed failure.</p>
+<figure class="process-diagram" aria-labelledby="storeops-outcome-title">
+  <figcaption id="storeops-outcome-title"><span class="diagram-label">Problem / The response gets lost after execution</span><strong>Record what the system knows about the outcome</strong></figcaption>
+  <div class="diagram-endpoint"><strong>Invoke the approved tool</strong><span>Record the result or exception as an execution state</span></div>
+  <p class="diagram-branch-label">Possible outcomes</p>
+  <ul class="diagram-branches three-branches">
+    <li class="branch-positive"><strong>Confirmed success</strong><small>SUCCEEDED</small><span>Save the completed result</span></li>
+    <li><strong>Confirmed failure</strong><small>FAILED</small><span>Record the known failure</span></li>
+    <li class="branch-caution"><strong>Unknown outcome</strong><small>OUTCOME_UNKNOWN</small><span>Flag for review<br>Block automatic retries</span></li>
+  </ul>
+  <p class="diagram-takeaway">A missing response can hide a completed action. The system keeps that outcome open for review and blocks another automatic call.</p>
+  <p class="diagram-scope">The single-process simulation recorded one call and zero automatic retries. Testing across multiple servers and with real purchasing systems is still pending.</p>
+</figure>
+<div class="callout"><strong>When the same approval request arrives again</strong><p>The service uses the request ID to look up the current state and avoids invoking the tool twice.</p></div>
+<pre class="code-block" aria-label="Code for classifying tool outcomes"><code>try {
+    result = gateway.invoke(command);
+} catch (ToolPolicyException policyFailure) {
+    result = new ToolInvocationResult(
+        FAILED, policyFailure.code(), null);
+} catch (RuntimeException unexpectedFailure) {
+    result = new ToolInvocationResult(
+        OUTCOME_UNKNOWN, "TOOL_OUTCOME_UNKNOWN", null);
+}</code></pre><p class="code-caption">A shortened excerpt from the approval service. Policy violations and unexpected errors lead to different execution states.</p></section>
+<section class="case-section" id="verification"><span class="section-title-index">04 / Testing</span><h2>Testing simultaneous requests and lost responses separately</h2><div class="table-wrap"><table><caption class="sr-only">Simulated tool tests on August 20, 2026</caption><thead><tr><th scope="col">Test case</th><th scope="col">Observed result</th></tr></thead><tbody><tr><td>32 concurrent requests with the same key</td><td>The simulated tool saved one draft</td></tr><tr><td>Same key with different arguments</td><td>Rejected as a request conflict</td></tr><tr><td>Unknown outcome after invocation</td><td>One call, zero automatic retries</td></tr><tr><td>Approved tool details differ from the server’s details</td><td>Zero tool calls</td></tr><tr><td>Required fields in a signed request do not match</td><td>Rejected before the tool ran</td></tr></tbody></table></div>
+<p class="small-note">These results come from the Phase 5 report dated August 20, 2026. I tested 32 concurrent requests with a simulated in-memory tool in one process. Duplicate prevention across multiple servers and with real ordering systems still needs testing.</p>
+<h3>Checking database rules and the MCP connection</h3><p>I tested table constraints, duplicate IDs and row-level security for proposals and execution records in an isolated PostgreSQL instance. For each MCP test, I generated a key and ran the client and server on the same computer, separate from production.</p></section>
+<section class="case-section" id="sources"><span class="section-title-index">05 / Status</span><h2>Current status and test records</h2><p>I based these examples of permission checks, concurrency and error handling on the approval service code and the August 20, 2026 test records. I later experimented with deployment. The service is currently offline.</p><p>I used AI coding tools for design, code and tests. The file below lists the conditions and results from those tests.</p>
+<ul class="evidence-list"><li><a class="evidence-link" href="/en/evidence/storeops-summary.json" download><span>Download the test summary<small>Original report filename, hash and selected test conditions / JSON</small></span><span aria-hidden="true">↓</span></a></li></ul><p class="small-note">The summary draws on the original report. Future tests would cover real purchasing systems, duplicate prevention across servers and production workloads.</p></section>
+      <nav class="case-bottom" aria-label="Project navigation">
+        <a href="/en/projects/#storeops-name" tabindex="0">← All projects</a>
+        <a href="#main" tabindex="0"><span aria-hidden="true">↑</span> Back to top</a>
+        <a href="/en/projects/hmmwv/" tabindex="0">Humvee RAG →</a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container footer-inner">
+  <a href="/en/" aria-label="Hyungmin Yoon, portfolio home">Hyungmin Yoon</a>
+  <div><a href="/en/about/#approach">How I use AI</a><a href="https://github.com/HyungminYoon1" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://hyungminyoon1.github.io/web-lab/" target="_blank" rel="noopener noreferrer">WEB LAB ↗</a></div>
+</div></footer>
+</body>
+</html>

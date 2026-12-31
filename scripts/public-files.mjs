@@ -1,8 +1,7 @@
 import { publicImagePaths } from './verify-public-image.mjs';
 
-export const publicFiles = Object.freeze([
+const portfolioPages = [
   'index.html',
-  '404.html',
   'about/index.html',
   'projects/index.html',
   'learning/index.html',
@@ -10,6 +9,13 @@ export const publicFiles = Object.freeze([
   'projects/storeops/index.html',
   'projects/hmmwv/index.html',
   'projects/web-lab/index.html',
+];
+
+export const publicFiles = Object.freeze([
+  ...portfolioPages,
+  ...portfolioPages.map(file => 'en/' + file),
+  '404.html',
+  'assets/language.js',
   'assets/styles.css',
   'assets/site.js',
   'assets/cover-motion.js',
@@ -18,6 +24,7 @@ export const publicFiles = Object.freeze([
   'assets/favicon.svg',
   ...publicImagePaths,
   'evidence/storeops-summary.json',
+  'en/evidence/storeops-summary.json',
   'robots.txt',
   'sitemap.xml',
   '.nojekyll',

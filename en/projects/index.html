@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Nodease for workflow automation, StoreOps for retail inventory, my research on retrieval from a Humvee manual and my AI prototyping experiments in WEB LAB.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hyungmin Yoon’s Developer Portfolio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://hyungminyoon1.github.io/en/projects/">
+  <meta property="og:title" content="Projects · Hyungmin Yoon’s Developer Portfolio">
+  <meta property="og:description" content="Explore Nodease for workflow automation, StoreOps for retail inventory, my research on retrieval from a Humvee manual and my AI prototyping experiments in WEB LAB.">
+  <meta property="og:image" content="https://hyungminyoon1.github.io/assets/portfolio-share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blue light converging between layers of glass and splitting into three paths">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#10151e">
+  <title>Projects | Hyungmin Yoon’s Portfolio</title>
+  <link rel="alternate" hreflang="ko" href="/projects/?lang=ko">
+  <link rel="alternate" hreflang="en" href="/en/projects/">
+  <link rel="alternate" hreflang="x-default" href="/projects/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body data-view="projects">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/en/" aria-label="Hyungmin Yoon, portfolio home"><img class="brand-mark" src="/assets/favicon.svg" width="40" height="40" alt=""><span>Hyungmin Yoon</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/en/about/">About</a>
+      <a href="/en/projects/" aria-current="page">Projects</a>
+      <a href="/en/learning/">Learning</a>
+    </nav>
+    <div class="language-picker" role="group" aria-label="Language">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <a class="language-switch" href="/projects/?lang=ko" lang="ko" hreflang="ko" aria-label="KO · 한국어로 보기">KO</a>
+      <span lang="en" aria-current="true">EN<span class="sr-only"> English</span></span>
+    </div>
+  </div>
+</header>
+<main class="container view-page" id="main" tabindex="-1">
+  <h1 class="view-title">Projects
+    <picture class="title-fibers" aria-hidden="true">
+      <source media="(max-width: 650px)" srcset="/assets/title-projects-mobile.png" width="454" height="228">
+      <img src="/assets/title-projects.png" width="1184" height="224" alt="">
+    </picture>
+  </h1>
+  <div class="project-register">
+        <article class="project-row" data-project="nodease">
+          <a class="project-summary" href="/en/projects/nodease/" id="nodease-name" aria-labelledby="nodease-title nodease-read">
+            <picture class="project-preview">
+              <source type="image/webp" srcset="/assets/nodease-workflow-card.webp 960w, /assets/nodease-workflow.webp 1680w"
+                sizes="(max-width: 760px) calc(185vw - 133px), min(74vw, 864px)">
+              <img src="/assets/nodease-workflow.png" width="1680" height="953" alt="Nodease workflow editor showing a ticket classifier and two branches for tickets that do and do not need approval" loading="lazy" decoding="async">
+            </picture>
+            <div class="project-copy">
+              <h2 id="nodease-title">Nodease</h2>
+              <p class="project-purpose">Connecting internal documents to AI workflows</p>
+              <p class="project-description">Teams connect nodes and choose a model for each step. A single workflow can classify a support ticket, look up internal documents and draft a reply.</p>
+              <span class="project-read" id="nodease-read">Read the case study <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <div class="project-source"><span class="project-role">Team of five · I worked on document processing and retrieval</span><a class="repo-link" href="https://github.com/nodease/mbased" target="_blank" rel="noopener noreferrer" aria-label="Nodease GitHub repository (opens in a new tab)">GitHub repository <span aria-hidden="true">↗</span></a></div>
+        </article>
+        <article class="project-row" data-project="storeops">
+          <a class="project-summary" href="/en/projects/storeops/" id="storeops-name" aria-labelledby="storeops-title storeops-read">
+            <div class="project-preview"><img src="/assets/storeops-approval.png" width="1280" height="780" alt="StoreOps approval screen showing the products and quantities in a proposed reorder" loading="lazy" decoding="async"></div>
+            <div class="project-copy">
+              <h2 id="storeops-title">StoreOps</h2>
+              <p class="project-purpose">From a stock check to a draft reorder</p>
+              <p class="project-description">Staff can ask about inventory and get a suggestion based on stock records. They review the items and quantities before approving a draft reorder.</p>
+              <span class="project-read" id="storeops-read">Read the case study <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <div class="project-source"><span class="project-role">Personal project · Synthetic store data</span><span class="repo-private">Private GitHub repository</span></div>
+        </article>
+        <article class="project-row" data-project="hmmwv">
+          <a class="project-summary" href="/en/projects/hmmwv/" id="hmmwv-name" aria-labelledby="hmmwv-title hmmwv-read">
+            <picture class="project-preview">
+              <source type="image/webp" srcset="/assets/hmmwv-vehicle-thumb.webp 480w, /assets/hmmwv-vehicle.webp 818w"
+                sizes="(max-width: 760px) calc(100vw - 72px), min(40vw, 468px)">
+              <img src="/assets/hmmwv-vehicle.png" width="818" height="499" alt="A Humvee on the grass at a U.S. Army event" loading="lazy" decoding="async">
+            </picture>
+            <div class="project-copy">
+              <h2 id="hmmwv-title">Humvee Manual RAG</h2>
+              <p class="project-purpose">Can a small model answer better with a manual?</p>
+              <p class="project-description">I asked the same model the same questions with and without access to a Humvee maintenance manual. I checked which claims the manual supported and which details the answers left out.</p>
+              <span class="project-read" id="hmmwv-read">Read the case study <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <div class="project-source">
+            <span class="project-role">Independent study · Document retrieval and answer evaluation</span>
+            <div class="project-links">
+              <a class="repo-link" href="https://github.com/HyungminYoon1/hmmwv-rag-experiment" target="_blank" rel="noopener noreferrer" aria-label="Humvee Manual RAG GitHub repository (opens in a new tab)">GitHub repository <span aria-hidden="true">↗</span></a>
+              <a class="repo-link" href="https://hmmwv-rag.hmyoon.com/" target="_blank" rel="noopener noreferrer" aria-label="View results for the Humvee manual study (opens in a new tab)">View results <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="project-row" data-project="web-lab">
+          <a class="project-summary" href="/en/projects/web-lab/" id="web-lab-name" aria-labelledby="web-lab-title web-lab-read">
+            <picture class="project-preview">
+              <source type="image/webp" srcset="/assets/web-lab-overview-thumb.webp 480w, /assets/web-lab-overview.webp 1360w"
+                sizes="(max-width: 760px) calc(100vw - 72px), min(40vw, 468px)">
+              <img src="/assets/web-lab-overview.png" width="1360" height="1130" alt="WEB LAB gallery with app counts by category and previews of two study tools and the drawing studio" loading="lazy" decoding="async">
+            </picture>
+            <div class="project-copy">
+              <h2 id="web-lab-title">WEB LAB</h2>
+              <p class="project-purpose">AI Prototyping Lab</p>
+              <p class="project-description">When I want to try out an idea, I ask AI to build a small web app. I use the prototype, test its features and ask for changes when something breaks or I want to try a different approach. I keep going until I have an app I can use.</p>
+              <span class="project-read" id="web-lab-read">Read the case study <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <div class="project-source">
+            <span class="project-role">Personal experiments · I test features and request changes</span>
+            <div class="project-links">
+              <a class="repo-link" href="https://github.com/HyungminYoon1/web-lab" target="_blank" rel="noopener noreferrer" aria-label="WEB LAB GitHub repository (opens in a new tab)">GitHub repository <span aria-hidden="true">↗</span></a>
+              <a class="repo-link" href="https://hyungminyoon1.github.io/web-lab/" target="_blank" rel="noopener noreferrer" aria-label="Open WEB LAB (opens in a new tab)">Open WEB LAB <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+</main>
+<footer class="site-footer"><div class="container footer-inner">
+  <a href="/en/" aria-label="Hyungmin Yoon, portfolio home">Hyungmin Yoon</a>
+  <div><a href="/en/about/#approach">How I use AI</a><a href="https://github.com/HyungminYoon1" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://hyungminyoon1.github.io/web-lab/" target="_blank" rel="noopener noreferrer">WEB LAB ↗</a></div>
+</div></footer>
+</body>
+</html>

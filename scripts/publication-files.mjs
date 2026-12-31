@@ -10,9 +10,9 @@ const formerContact = [
 ];
 
 export function findUnapprovedEmail(file, text, historical = false) {
-  if (file === contactPage) {
+  if (file === contactPage || file === 'en/' + contactPage) {
     // Only archived pages used the previous contact link and markup.
-    const fragments = historical && !text.includes(visibleContact) ? formerContact : [visibleContact];
+    const fragments = historical && file === contactPage && !text.includes(visibleContact) ? formerContact : [visibleContact];
     for (const fragment of fragments) {
       text = text.replace(fragment, ' '.repeat(fragment.length));
     }

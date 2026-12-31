@@ -1,0 +1,35 @@
+{
+  "title": "StoreOps approval and tool execution test summary",
+  "summary_created_on": "2026-11-04",
+  "original_verification_date": "2026-08-20",
+  "artifact_type": "English translation of selected results from the original report. The summary excludes raw execution logs and contains no new tests.",
+  "source": {
+    "file": "phase-5-implementation-verification-2026-08-20.md",
+    "sha256": "bf790b94dd7c9d5249335f9aaa448a8fe7690a5d3f2b35a02ff84dd16271521e"
+  },
+  "cases": [
+    {
+      "scenario": "32 concurrent requests with the same request ID and arguments",
+      "result": "One draft saved",
+      "boundary": "Simulated in-memory tool in a single process"
+    },
+    {
+      "scenario": "Same request ID with different arguments",
+      "result": "Rejected as a conflict"
+    },
+    {
+      "scenario": "The outcome could not be confirmed after invoking the tool",
+      "result": "One invocation, zero automatic retries, OUTCOME_UNKNOWN"
+    },
+    {
+      "scenario": "The approved tool details differed from those reported by the server",
+      "result": "Zero tool calls"
+    }
+  ],
+  "excluded_claims": [
+    "Duplicate prevention across multiple servers",
+    "Integration with real ordering or payment systems",
+    "A public service currently in operation",
+    "A new test run when preparing the portfolio"
+  ]
+}

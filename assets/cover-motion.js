@@ -147,7 +147,9 @@ export function mountCover(main, signal) {
     previous = undefined;
     if (!fiber) return;
     main.dataset.motion = paused ? 'paused' : 'playing';
-    const label = paused ? '배경 움직임 재생' : '배경 움직임 일시정지';
+    const label = document.documentElement.lang === 'en'
+      ? (paused ? 'Play background animation' : 'Pause background animation')
+      : (paused ? '배경 움직임 재생' : '배경 움직임 일시정지');
     control.setAttribute('aria-label', label);
     control.title = label;
     control.hidden = false;

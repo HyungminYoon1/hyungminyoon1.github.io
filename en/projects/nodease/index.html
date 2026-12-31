@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nodease lets teams connect steps such as ticket classification, document search and drafting a reply. On our team of five, I prepared documents for search and made sure each request retrieved only material the user had permission to read.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hyungmin Yoon’s Developer Portfolio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://hyungminyoon1.github.io/en/projects/nodease/">
+  <meta property="og:title" content="Nodease · Bringing internal documents into AI workflows">
+  <meta property="og:description" content="Nodease lets teams connect steps such as ticket classification, document search and drafting a reply. On our team of five, I prepared documents for search and made sure each request retrieved only material the user had permission to read.">
+  <meta property="og:image" content="https://hyungminyoon1.github.io/assets/nodease-workflow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1680">
+  <meta property="og:image:height" content="953">
+  <meta property="og:image:alt" content="Nodease workflow editor showing a ticket classifier and two branches for tickets that do and do not need approval">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#10151e">
+  <title>Nodease | Hyungmin Yoon’s Portfolio</title>
+  <link rel="alternate" hreflang="ko" href="/projects/nodease/?lang=ko">
+  <link rel="alternate" hreflang="en" href="/en/projects/nodease/">
+  <link rel="alternate" hreflang="x-default" href="/projects/nodease/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body data-view="nodease" data-project="nodease">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/en/" aria-label="Hyungmin Yoon, portfolio home"><img class="brand-mark" src="/assets/favicon.svg" width="40" height="40" alt=""><span>Hyungmin Yoon</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/en/about/">About</a>
+      <a href="/en/projects/" aria-current="location">Projects</a>
+      <a href="/en/learning/">Learning</a>
+    </nav>
+    <div class="language-picker" role="group" aria-label="Language">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <a class="language-switch" href="/projects/nodease/?lang=ko" lang="ko" hreflang="ko" aria-label="KO · 한국어로 보기">KO</a>
+      <span lang="en" aria-current="true">EN<span class="sr-only"> English</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="main" tabindex="-1">
+  <div class="breadcrumb"><a href="/en/projects/#nodease-name">Projects</a><span aria-hidden="true">/</span><span>Nodease</span></div>
+  <div class="case-heading">
+    <p class="case-kicker">Nodease / Team of five</p>
+    <h1>Bringing internal documents into AI workflows</h1>
+    <p class="lead">Nodease lets teams connect steps such as ticket classification, document search and drafting a reply. On our team of five, I prepared documents for search and made sure each request retrieved only material the user had permission to read.</p>
+    <div class="repo-access"><a class="repo-link" href="https://github.com/nodease/mbased" target="_blank" rel="noopener noreferrer" aria-label="Nodease GitHub repository (opens in a new tab)">GitHub repository <span aria-hidden="true">↗</span></a></div>
+  </div>
+  <section class="case-brief" aria-label="Project summary">
+    <dl>
+      <div>
+        <dt>Goal</dt>
+        <dd>Keep documents searchable during updates and reduce the wait when a query spans several knowledge bases.</dd>
+      </div>
+      <div>
+        <dt>Benefit</dt>
+        <dd>The team can keep answering questions during updates and get drafts based on several sources sooner.</dd>
+      </div>
+      <div>
+        <dt>Results</dt>
+        <dd>In 20 local runs with a simulated delay of 20 ms per search, the median time to query 10 knowledge bases was <strong>203.3 ms sequentially and 42.4 ms concurrently</strong>.
+          <a class="text-link" href="#retrieval">See how I timed the searches</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <dl class="case-meta"><div><dt>My role</dt><dd>Knowledge integration and RAG on a team of five</dd></div><div><dt>Timeline</dt><dd>June–July 2026 · Team development and follow-up work</dd></div><div><dt>Tools and technologies</dt><dd>Python, FastAPI, Celery, Redis, PostgreSQL</dd></div></dl>
+  <div class="case-layout">
+    <nav class="case-toc" aria-label="Contents">
+      <p>On this page</p>
+      <details open>
+        <summary>Contents</summary>
+        <ol><li><a href="#overview"><span class="mono">01</span> &nbsp;The project and my role</a></li><li><a href="#version"><span class="mono">02</span> &nbsp;Keeping documents available</a></li><li><a href="#retrieval"><span class="mono">03</span> &nbsp;Concurrent searches</a></li><li><a href="#hierarchical"><span class="mono">04</span> &nbsp;Hierarchical retrieval</a></li><li><a href="#sources"><span class="mono">05</span> &nbsp;Sources and next steps</a></li></ol>
+      </details>
+      <div class="toc-bottom">Each section covers a problem, how I approached it and what I tested.</div>
+    </nav>
+    <article class="case-content">
+<section class="case-section" id="overview"><span class="section-title-index">01 / Overview</span><h2>Connecting routine tasks in a single workflow</h2><p>Take a support ticket. A model classifies it, then the workflow either drafts a reply or asks for approval. In Nodease, you can describe that workflow in plain language or connect nodes in the editor, make changes and run it.</p>
+<figure class="project-figure" aria-labelledby="nodease-screen-caption">
+  <a class="figure-image" href="/assets/nodease-workflow.png" aria-label="View full size image. Nodease workflow editor showing a ticket classifier and two branches for tickets that do and do not need approval">
+    <picture>
+      <source type="image/webp" srcset="/assets/nodease-workflow-card.webp 960w, /assets/nodease-workflow.webp 1680w"
+        sizes="auto, (max-width: 850px) 100vw, min(80vw, 898px)">
+      <img src="/assets/nodease-workflow.png" width="1680" height="953" alt="Nodease workflow editor showing a ticket classifier and two branches for tickets that do and do not need approval" loading="lazy" decoding="async">
+    </picture>
+    <span class="figure-action" aria-hidden="true">View full size</span>
+  </a>
+  <figcaption id="nodease-screen-caption">The editor during our team presentation. The purple LLM node classifies the ticket. The branch on the right leads to a draft reply or an approval request.</figcaption>
+</figure>
+<p>For every reply, the workflow needs passages the current user can read. My part was to find those passages and pass them to the model. This approach is called retrieval-augmented generation (RAG). I grouped documents into knowledge bases and kept track of which version of each document was available for search.</p>
+<figure class="process-diagram" aria-labelledby="nodease-structure-title">
+  <figcaption id="nodease-structure-title"><span class="diagram-label">My part of the system</span><strong>How documents go from upload to search results</strong></figcaption>
+  <div class="diagram-lane">
+    <h3>When someone adds a document</h3>
+    <ol class="diagram-pipeline four-steps">
+      <li><span class="step-number">1</span><strong>Accept the upload</strong><span>Record the document and job status</span><small>FastAPI</small></li>
+      <li><span class="step-number">2</span><strong>Queue the work</strong><span>Run slow tasks in the background</span><small>Celery / Redis</small></li>
+      <li><span class="step-number">3</span><strong>Prepare for search</strong><span>Extract text, split it into chunks and create embeddings</span></li>
+      <li><span class="step-number">4</span><strong>Store the version</strong><span>Save the document version and its search data</span><small>PostgreSQL / pgvector</small></li>
+    </ol>
+  </div>
+  <div class="diagram-lane">
+    <h3>When someone searches</h3>
+    <ol class="diagram-pipeline four-steps">
+      <li><span class="step-number">1</span><strong>Receive a query</strong><span>A user or workflow specifies what to search</span></li>
+      <li><span class="step-number">2</span><strong>Check permissions</strong><span>Limit the search to authorized organizations and knowledge bases</span></li>
+      <li><span class="step-number">3</span><strong>Search the active version</strong><span>Find relevant passages in the current material</span></li>
+      <li><span class="step-number">4</span><strong>Return the passages</strong><span>Give the workflow evidence for its answer</span></li>
+    </ol>
+  </div>
+  <p class="diagram-takeaway">Searches use the active version while the next one is being prepared. The new version takes over only after it passes the final checks.</p>
+  <p class="diagram-scope">This diagram covers the document processing and search paths I worked on. An embedding represents the meaning of text as a vector of numbers that can be compared during search.</p>
+</figure>
+<ul class="tags" aria-label="Technologies"><li>FastAPI</li><li>SQLAlchemy</li><li>Celery</li><li>Redis</li><li>PostgreSQL</li><li>pgvector</li><li>pytest</li></ul></section>
+<section class="case-section" id="version"><span class="section-title-index">02 / Document updates</span><h2>Switching versions when the new one is ready</h2><p>Deleting the old search data first would leave a gap if reprocessing failed. I separated accepting an upload from making the new version available to search.</p>
+<figure class="process-diagram" aria-labelledby="nodease-version-title">
+  <figcaption id="nodease-version-title"><span class="diagram-label">Problem 1 / Reprocessing can fail</span><strong>Keep the current version live until the last step</strong></figcaption>
+  <ol class="diagram-pipeline three-steps">
+    <li><span class="step-number">1</span><strong>Search the existing version</strong><span>Create a separate job and document version</span></li>
+    <li><span class="step-number">2</span><strong>Prepare new search data</strong><span>Leave the active data in place</span></li>
+    <li class="step-emphasis"><span class="step-number">3</span><strong>Check before switching</strong><span>Lock the version, verify the job and check for searchable chunks</span></li>
+  </ol>
+  <p class="diagram-branch-label">What happens after the checks</p>
+  <ul class="diagram-branches three-branches">
+    <li class="branch-positive"><strong>The new version passes</strong><span>Activate it and queue a separate event to clean up the old data</span></li>
+    <li><strong>Processing fails</strong><span>Record the failure and keep the active version</span></li>
+    <li class="branch-caution"><strong>An older job finishes late</strong><span>Reject a mismatched job ID so the latest result stays in place</span></li>
+  </ul>
+  <p class="diagram-takeaway">A failed update leaves the previous version available for search.</p>
+</figure>
+<h3>Handling results from an older job</h3><p>An earlier job can finish after a new one starts. I locked the document version and knowledge base, then checked the status and job identifier to make sure the result belonged to the current job. I also stopped activation if the version had no chunks to search.</p>
+<pre class="code-block" aria-label="Key steps in activating a document version"><code>version = self._lock_document_version(document_version.id)
+kb = self._lock_knowledge_base(version.knowledge_base_id)
+self._verify_fencing_token(version, expected_fencing_token)
+
+chunk_count = self._version_chunk_count(version.id)
+if chunk_count &lt;= 0:
+    raise KnowledgeIngestionFinalizationError("version_has_no_chunks")
+
+# Activate the new version after it passes the checks
+version.status = "ready"
+kb.active_document_version_id = version.id</code></pre><p class="code-caption">Excerpt from KnowledgeIngestionFinalizer. The pinned source below includes the full checks and cleanup steps.</p>
+</section>
+<section class="case-section" id="retrieval"><span class="section-title-index">03 / Search</span><h2>Running searches concurrently and returning results in order</h2><p>When independent knowledge bases are queried one at a time, the waits add up. I changed the system to run up to five searches at once after checking permissions.</p><p>I opened a separate read-only database session for each search. I collected the results in the original request order so the order of sources and citations stayed consistent even when searches finished at different times.</p>
+<figure class="process-diagram" aria-labelledby="nodease-search-title">
+  <figcaption id="nodease-search-title"><span class="diagram-label">Problem 2 / Delays add up</span><strong>Run up to five independent searches at a time</strong></figcaption>
+  <div class="diagram-endpoint"><strong>Knowledge bases the user can access</strong><span>Preserve the requested order</span></div>
+  <div class="parallel-searches">
+    <p class="parallel-label">Up to 5 concurrent searches</p>
+    <ul class="parallel-slots" aria-label="Five available search slots"><li>Query 1</li><li>Query 2</li><li>Query 3</li><li>Query 4</li><li>Query 5</li></ul>
+    <p class="parallel-detail">Each search gets its own read-only database session. The next one starts as soon as a slot opens.</p>
+  </div>
+  <div class="diagram-endpoint step-emphasis"><strong>Assemble the results in request order</strong><span>Keep sources and citations in order regardless of which search finished first</span></div>
+  <p class="diagram-takeaway">I could reduce the wait by controlling concurrency, database sessions and result ordering separately.</p>
+</figure>
+<div class="comparison-panel"><h3>Median time to search 10 knowledge bases</h3><div class="comparison-row"><span>Sequential</span><span class="track"><span class="bar p100"></span></span><b>203.3 ms</b></div><div class="comparison-row"><span>Concurrent</span><span class="track"><span class="bar green p209"></span></span><b>42.4 ms</b></div></div>
+<div class="table-wrap"><table><caption class="sr-only">Local search timings with a simulated delay</caption><thead><tr><th scope="col">Knowledge bases</th><th scope="col">Sequential median</th><th scope="col">Concurrent median</th></tr></thead><tbody><tr><td>1</td><td>20.3 ms</td><td>21.0 ms</td></tr><tr><td>2</td><td>40.7 ms</td><td>21.1 ms</td></tr><tr><td>4</td><td>81.5 ms</td><td>21.4 ms</td></tr><tr><td>10</td><td>203.3 ms</td><td class="metric">42.4 ms</td></tr></tbody></table></div>
+<p class="small-note">These figures come from PR #632. I ran the comparison locally 20 times with a simulated 20 ms delay per knowledge base. The test excluded a live database, embedding model and network traffic. With just one knowledge base, the concurrent version was slightly slower.</p>
+<h3>What I checked alongside the timings</h3><ul><li>I limited the number of searches running at once.</li><li>I restricted searches to the user’s organization and allowed knowledge bases, with a separate session per search.</li><li>I cleaned up sessions on timeouts and cancellations and returned predefined errors without exposing raw error messages.</li></ul></section>
+<section class="case-section" id="hierarchical"><span class="section-title-index">04 / Comparison</span><h2>Checking both the retrieval method and the test data</h2><p>After implementing hierarchical retrieval, I compared it with a flat search that ignores document hierarchy. The gains were small across 100 development questions. Both methods used the same source text, chunks, embeddings, permissions and five-result limit.</p>
+<div class="table-wrap"><table><caption class="sr-only">Retrieval metrics before corrections to the reference evidence</caption><thead><tr><th scope="col">Metric</th><th scope="col">Flat</th><th scope="col">Hierarchical</th></tr></thead><tbody><tr><td>Recall@5</td><td>43.89%</td><td>45.00%</td></tr><tr><td>Hit@5</td><td>48.89%</td><td>50.00%</td></tr><tr><td>MRR@5</td><td>29.80%</td><td>30.02%</td></tr></tbody></table></div>
+<p class="small-note">For the top five results, Recall@5 measures the share of required passages retrieved. Hit@5 measures how often at least one was found. MRR@5 rewards finding the first relevant passage higher in the results.</p>
+<div class="callout warm"><strong>The reference passages also needed review</strong><p>A follow-up AI review flagged the reference evidence for 31 questions for correction. The table uses the original test data. The next step is to have people check the passages, freeze a corrected dataset and rerun the comparison.</p></div></section>
+<section class="case-section" id="sources"><span class="section-title-index">05 / Sources</span><h2>Code and test records</h2><ul class="evidence-list">
+<li><a class="evidence-link" href="https://github.com/nodease/mbased" target="_blank" rel="noopener noreferrer"><span>Nodease repository<small>Overview and structure of the team project</small></span><span aria-hidden="true">↗</span></a></li>
+<li><a class="evidence-link" href="https://github.com/nodease/mbased/blob/457c8a631f9d3f6ef1cc27b5567c9b8617302c63/apps/shared/services/knowledge_ingestion_finalizer.py" target="_blank" rel="noopener noreferrer"><span>Document version activation<small>KnowledgeIngestionFinalizer at a fixed commit</small></span><span aria-hidden="true">↗</span></a></li>
+<li><a class="evidence-link" href="https://github.com/nodease/mbased/pull/632" target="_blank" rel="noopener noreferrer"><span>PR #632 · Bounded concurrency and timing tests<small>Changes, test conditions and results</small></span><span aria-hidden="true">↗</span></a></li>
+<li><a class="evidence-link" href="https://github.com/nodease/mbased/blob/9628e42c/docs/engineering/rag-flat-hierarchical-development-evaluation.md" target="_blank" rel="noopener noreferrer"><span>Hierarchical retrieval and dataset review<small>Original metrics and limitations of the reference evidence</small></span><span aria-hidden="true">↗</span></a></li>
+</ul><p class="small-note">The code link points to a specific commit. The pull request and comparison report record the results of the two experiments. I used AI coding tools for design, implementation and tests.</p></section>
+      <nav class="case-bottom" aria-label="Project navigation">
+        <a href="/en/projects/#nodease-name" tabindex="0">← All projects</a>
+        <a href="#main" tabindex="0"><span aria-hidden="true">↑</span> Back to top</a>
+        <a href="/en/projects/storeops/" tabindex="0">StoreOps →</a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container footer-inner">
+  <a href="/en/" aria-label="Hyungmin Yoon, portfolio home">Hyungmin Yoon</a>
+  <div><a href="/en/about/#approach">How I use AI</a><a href="https://github.com/HyungminYoon1" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://hyungminyoon1.github.io/web-lab/" target="_blank" rel="noopener noreferrer">WEB LAB ↗</a></div>
+</div></footer>
+</body>
+</html>
