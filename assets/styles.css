@@ -184,15 +184,21 @@ main:focus { outline: none; }
 .about-profile p, .learning-section p { font-size: 16px; line-height: 1.95; word-break: keep-all; color: #424c5d; }
 .about-profile h2 span { display: inline-block; max-width: 100%; text-wrap: balance; }
 .text-link { display: inline-block; color: var(--accent); font-size: 15px; font-weight: 650; padding-block: 7px; }
-.profile-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; margin: 2rem 0 0; color: var(--muted); font-size: 15px; font-style: normal; line-height: 1.6; }
+/* Reserve the copy button's height before the script reveals it. A direct #approach
+   visit can already be at the bottom of the page when that happens. */
+.profile-contact {
+  --copy-size: 28px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; min-height: var(--copy-size);
+  margin: 2rem 0 0; color: var(--muted); font-size: 15px; font-style: normal; line-height: 1.6;
+}
 .contact-address { color: var(--ink); font-weight: 700; user-select: all; }
-.contact-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
+.contact-copy { display: inline-grid; place-items: center; width: var(--copy-size); height: var(--copy-size); padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
 .contact-copy::before, .contact-copy::after { content: ''; grid-area: 1 / 1; width: 8px; height: 10px; border: 1px solid currentColor; border-radius: 2px; }
 .contact-copy::before { transform: translate(-2px, -2px); }
 .contact-copy::after { transform: translate(1px, 1px); background: var(--paper); }
 .contact-copy:hover, .contact-copy:focus-visible { color: var(--accent); }
 .contact-status { color: var(--muted); font-size: 12px; }
-@media (pointer: coarse) { .contact-copy { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .profile-contact { --copy-size: 44px; } }
 .about-note { display: grid; grid-template-columns: minmax(150px,260px) minmax(0,580px); column-gap: clamp(28px, 6vw, 80px); border-top: 1px solid var(--line); margin-top: 54px; padding-top: 28px; }
 .about-note h2 { font-size: 18px; }
 .about-note p { font-size: 14px; color: var(--muted); margin: 0; word-break: keep-all; }
