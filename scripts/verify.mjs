@@ -322,6 +322,18 @@ assert(contact.includes(`연락처: <strong class="contact-address">${contactAdd
 assert(contact.includes('class="contact-copy"') && contact.includes('aria-label="주소 복사"'), 'Missing accessible copy button');
 assert(!/mailto:|메일 앱으로 열기/i.test(about), 'About contact must be plain text');
 assert(contact.includes('role="status"'), 'Missing copy feedback');
+// The same heading IDs must be usable as language destinations on both pages.
+for (const [file, targets] of [[contactPage, ['profile-title', 'approach']], ['learning/index.html', ['jungle-title', 'learning-title']]]) {
+  for (const lang of ['', 'en/']) {
+    const notes = [...content.get(lang + file).matchAll(/<section\b([^>]*\baria-labelledby="([^"]+)"[^>]*)>/g)];
+    assert.deepEqual(notes.map(([, attrs, heading]) => attrs.match(/\bid="([^"]+)"/)?.[1] || heading), targets);
+    for (const id of targets) assert(ids.get(lang + file).has(id), 'Missing language destination: ' + id);
+  }
+}
+const compact = '(max-width: 850px), (max-height: 480px)';
+assert(content.get('assets/site.js').includes("matchMedia('" + compact + "')"));
+assert(content.get('assets/styles.css').includes('@media ' + compact + ' {'), 'Keep the short-window contents menu in sync.');
+
 const learningMain = learning.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
 assert(learningMain?.includes('AI Helpdesk 개발 노트'), 'Missing Helpdesk notes in the learning section.');
 const jungle = learningMain.match(/<section\b[^>]*aria-labelledby="jungle-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];

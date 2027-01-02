@@ -56,6 +56,24 @@ function visibleProjectId(anchor) {
   return id;
 }
 
+// The profile and learning notes have no contents menu. Use their existing
+// bilingual headings, and drop a previous fragment when the reader returns to the top.
+function visibleNoteId(anchor) {
+  if (window.scrollY <= 1) return '';
+  const root = document.documentElement;
+  const notes = [...document.querySelectorAll('main > section[aria-labelledby]')];
+  const end = Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
+  const top = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+  // The first heading can be aligned or clamped while the second is also visible.
+  if (anchor && notes.some(note => note.id === anchor.id || note.getAttribute('aria-labelledby') === anchor.id)) {
+    const offset = anchor.getBoundingClientRect().top - top;
+    if (Math.abs(offset) <= 1 || (end && offset > 0)) return anchor.id;
+  }
+  const line = Math.max(top + 1, root.clientHeight / 3);
+  const note = end ? notes.at(-1) : notes.findLast(section => section.getBoundingClientRect().top <= line);
+  return note?.id || note?.getAttribute('aria-labelledby') || '';
+}
+
 function syncLanguageSwitch() {
   const link = document.querySelector('.language-switch');
   if (!link) return;
@@ -65,10 +83,13 @@ function syncLanguageSwitch() {
   // A reader can scroll away from a deep link without changing the address bar.
   const current = document.querySelector('.case-toc a[aria-current="location"]');
   const anchor = document.getElementById(location.hash.slice(1));
-  if (document.body.dataset.view === 'projects') target.hash = visibleProjectId(anchor);
+  const view = document.body.dataset.view;
+  if (view === 'projects') target.hash = visibleProjectId(anchor);
+  else if (view === 'about' || view === 'learning') target.hash = visibleNoteId(anchor);
   else if (current) target.hash = current.hash;
   else if (anchor && !anchor.matches('.case-section')) target.hash = location.hash;
   if (link.href !== target.href) link.href = target.href;
+  return target.hash.slice(1);
 }
 
 let coverLifetime;
@@ -211,13 +232,14 @@ function addSectionCopy(section) {
 }
 
 function enableCaseContents() {
-  const compact = matchMedia('(max-width: 850px), (pointer: coarse) and (max-height: 480px)');
+  const compact = matchMedia('(max-width: 850px), (max-height: 480px)');
   let menu;
   let menuTitle;
   let sections = [];
   let activeLink;
   let readingLine = 0;
-  let anchorTop, layoutWidth, spot;
+  let anchorTop, layoutWidth, spot, projectId;
+  let requestedSection, resizeFrame, lastScrollTop;
   const blocks = 'p, h2, h3, li, tr, figure, .callout, .section-title-index';
 
   function syncMenuTitle() {
@@ -250,22 +272,30 @@ function enableCaseContents() {
     // A link can be activated before the last scroll event is delivered.
     markReadingPosition();
     const top = window.scrollY;
+    if (projectId) return { top, width: layoutWidth, projectId };
     if (!spot) return { top };
     const { section, block, fraction } = spot;
     const index = [...section.querySelectorAll(blocks)].indexOf(block);
     return { top, width: layoutWidth, section: section.id, index, fraction };
   }
 
+  function centerProject(id) {
+    const card = document.getElementById(id);
+    if (card?.matches('.project-summary')) card.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+
   function restorePosition(position) {
     if (!Number.isFinite(position?.top)) return false;
     const section = sections.find(item => item.section.id === position.section)?.section;
-    if (section && position.width !== layoutWidth && Number.isFinite(position.fraction)) {
+    if (position.projectId && position.width !== layoutWidth && document.body.dataset.view === 'projects') {
+      centerProject(position.projectId);
+    } else if (section && position.width !== layoutWidth && Number.isFinite(position.fraction)) {
       const block = section.querySelectorAll(blocks)[position.index];
       alignBlock(block ?? section, position.fraction);
     } else {
       window.scrollTo({ top: position.top, behavior: 'instant' });
     }
-    markReadingPosition();
+    markReadingPosition(position.section || '');
     return true;
   }
 
@@ -288,16 +318,30 @@ function enableCaseContents() {
     return true;
   }
 
-  function markReadingPosition() {
+  function markReadingPosition(jumpId) {
+    if (resizeFrame && typeof jumpId !== 'string') return;
+    const root = document.documentElement;
     if (!sections.length) {
-      if (document.body.dataset.view === 'projects') syncLanguageSwitch();
+      // The resize event can follow a scroll in the new layout. Keep the old card until then.
+      const view = document.body.dataset.view;
+      if (view === 'projects' && layoutWidth === root.clientWidth) projectId = syncLanguageSwitch();
+      else if (view === 'about' || view === 'learning') syncLanguageSwitch();
       return;
     }
-    const root = document.documentElement;
-    // A short final section may never reach the reading line.
-    const atBottom = window.scrollY > 0 && Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
-    const current = atBottom ? sections.at(-1) : sections.findLast(({ section }) =>
-      section.getBoundingClientRect().top <= readingLine);
+    if (typeof jumpId === 'string') {
+      requestedSection = sections.find(item => item.section.id === jumpId);
+    } else if (window.scrollY < lastScrollTop - 1) {
+      // Moving back up ends the jump, even when the entire first section is still visible.
+      requestedSection = undefined;
+    }
+    lastScrollTop = window.scrollY;
+    // Several headings can share the last possible scroll position. Keep an explicit
+    // jump while clamped there, but let ordinary scrolling reach the final section.
+    const atEnd = Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
+    const pinned = atEnd && requestedSection && requestedSection.section.getBoundingClientRect().top >= anchorTop - 1;
+    const current = pinned ? requestedSection
+      : atEnd && window.scrollY > 0 ? sections.at(-1)
+      : sections.findLast(({ section }) => section.getBoundingClientRect().top <= readingLine);
     // Some engines scroll to fit the new viewport before dispatching resize.
     if (root.clientWidth === layoutWidth) spot = current && captureSpot(current.section);
     const link = current?.link;
@@ -310,15 +354,21 @@ function enableCaseContents() {
   }
 
   function measureReadingLine() {
-    if (!sections.length) return markReadingPosition();
+    if (!sections.length) {
+      const width = document.documentElement.clientWidth;
+      if (projectId && layoutWidth !== width) centerProject(projectId);
+      layoutWidth = width;
+      return markReadingPosition();
+    }
     // Read the upper third, including anchors below the sticky header and compact menu.
     const padding = getComputedStyle(document.documentElement).scrollPaddingTop;
     const margin = getComputedStyle(sections[0].section).scrollMarginTop;
+    const previousTop = anchorTop;
     anchorTop = (parseFloat(padding) || 0) + (parseFloat(margin) || 0);
     const root = document.documentElement;
     readingLine = Math.max(anchorTop + 1, root.clientHeight / 3);
-    // Ignore height-only changes from browser toolbars and on-screen keyboards.
-    if (spot && layoutWidth !== root.clientWidth) alignBlock(spot.block, spot.fraction);
+    // Toolbar height changes matter only if the contents menu changes layout.
+    if (spot && (layoutWidth !== root.clientWidth || previousTop !== anchorTop)) alignBlock(spot.block, spot.fraction);
     layoutWidth = root.clientWidth;
     markReadingPosition();
   }
@@ -336,8 +386,21 @@ function enableCaseContents() {
 
   compact.addEventListener('change', syncLayout);
   window.addEventListener('popstate', syncLayout);
+  // WebKit can run the deferred script before the stylesheet supplies the anchor offsets.
+  window.addEventListener('pageshow', measureReadingLine);
   window.addEventListener('scroll', markReadingPosition, { passive: true });
-  window.addEventListener('resize', measureReadingLine);
+  window.addEventListener('resize', () => {
+    // On rotation WebKit may not lay out the narrower document until the next paint.
+    cancelAnimationFrame(resizeFrame);
+    const update = () => {
+      resizeFrame = undefined;
+      measureReadingLine();
+    };
+    resizeFrame = requestAnimationFrame(() => {
+      if (document.documentElement.clientWidth > window.innerWidth) resizeFrame = requestAnimationFrame(update);
+      else update();
+    });
+  });
   document.addEventListener('click', dismiss);
   // A touch may focus the main landmark before its click reaches the selected link.
   document.addEventListener('keyup', event => {
@@ -354,10 +417,14 @@ function enableCaseContents() {
     menu = main.querySelector('.case-toc details');
     activeLink = undefined;
     spot = undefined;
+    projectId = undefined;
+    layoutWidth = document.documentElement.clientWidth;
     sections = menu ? Array.from(menu.querySelectorAll('a[href^="#"]'), link => ({
       link, section: document.getElementById(link.hash.slice(1)),
     })) : [];
-    if (!menu) return;
+    lastScrollTop = 0;
+    requestedSection = sections.find(item => item.link.hash === location.hash);
+    if (!menu) return markReadingPosition();
     for (const { section } of sections) addSectionCopy(section);
     menuTitle = menu.querySelector('summary').textContent;
     menu.closest('.case-toc').classList.add('compact-ready');
@@ -462,7 +529,7 @@ function enableNavigation() {
       if (focusReadingPosition() || !heading || !inView(heading)) return;
     } else if (anchor) {
       anchor.scrollIntoView({ behavior: 'instant' });
-      markReadingPosition();
+      markReadingPosition(anchor.id);
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
@@ -533,6 +600,30 @@ function enableNavigation() {
         else location.assign(url);
       }
     }
+  }
+
+  // Back can leave a translated article without a link click. Save the settled
+  // position on its own history entry while the document is still active.
+  function saveReadingPosition() {
+    const state = history.state;
+    if (entry !== state?.portfolioEntry || displayed === prefix + '/') return;
+    const position = readingPosition();
+    positions.set(entry, position);
+    try {
+      history.replaceState({ ...state, portfolioPosition: position }, '');
+    } catch {
+      // Browsers can restrict history updates. Same-document navigation still has the map.
+    }
+  }
+
+  if ('onscrollend' in document) {
+    document.addEventListener('scrollend', saveReadingPosition);
+  } else {
+    let timer;
+    window.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(saveReadingPosition, 150);
+    }, { passive: true });
   }
 
   // The in-memory positions map is lost on reload. Keep only this tab's last entry and position.
