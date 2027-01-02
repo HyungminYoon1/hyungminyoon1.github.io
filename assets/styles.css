@@ -289,7 +289,7 @@ main.container { width: min(1120px, calc(100% - 80px)); }
 }
 .section-copy-status:not(:empty) { padding: 3px 8px; }
 .section-copy-status.below { bottom: 0; padding-block: 0; line-height: 18px; }
-.section-url { display: block; width: 100%; margin-bottom: 16px; padding: 8px; font-size: 16px; }
+.section-url { display: block; width: 100%; scroll-margin-bottom: 12px; margin-bottom: 16px; padding: 8px; font-size: 16px; }
 .case-section h3 { font-size: 18px; margin: 25px 0 13px; }
 .case-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }
 .app-link { color: var(--project-accent); font-weight: 600; white-space: nowrap; }

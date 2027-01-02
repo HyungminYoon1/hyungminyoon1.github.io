@@ -57,7 +57,11 @@ for (const file of publicFiles) {
   if (file === '404.html') {
     assert(text.includes('<meta name="robots" content="noindex">'), 'Do not index the error page.');
     const main = text.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
-    assert(main?.includes('href="/"') && main.includes('href="/projects/"'), 'Missing recovery links.');
+    assert(main?.includes('href="/?lang=ko"') && main.includes('href="/projects/?lang=ko"'), 'Keep Korean recovery links in Korean.');
+    for (const link of linkTargets(text.match(/<header\b[\s\S]*?<\/header>/)[0])) {
+      if (link.startsWith('/assets/') || link === '/en/') continue;
+      assert(link.endsWith('?lang=ko'), 'Keep the Korean 404 navigation in Korean.');
+    }
     assert(main.includes('lang="en"') && main.includes('href="/en/"') && main.includes('href="/en/projects/"'));
     assert(text.includes('href="/?lang=ko" lang="ko"') && text.includes('href="/en/" lang="en"'), 'Provide both language home links.');
     assert(!/<script\b|http-equiv="refresh"/i.test(text), 'Keep the error page static.');
@@ -116,6 +120,24 @@ for (const file of htmlFiles) {
     assert(allowed.has(destination), `Missing public link: ${file} -> ${raw}`);
     if (resolved.hash) assert(ids.get(destination)?.has(decodeURIComponent(resolved.hash.slice(1))), `Missing anchor: ${file} -> ${raw}`);
     localLinks += 1;
+  }
+}
+
+// English visitors should know which demos open in Korean before following a link.
+const koreanDemos = new Set([webLabSite, hmmwvResultsSite, ...labApps.keys()]);
+for (const file of htmlFiles.filter(name => name.startsWith('en/'))) {
+  const html = content.get(file);
+  for (const [, attrs, href, body] of html.matchAll(/<a\b([^>]*\bhref="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g)) {
+    if (!koreanDemos.has(href)) continue;
+    assert(attrs.includes('hreflang="ko"'), 'Missing destination language in ' + file);
+    const label = attrs.match(/aria-label="([^"]+)"/)?.[1];
+    if (label) assert(label.includes('Korean'), 'Missing accessible language hint in ' + file);
+    if (labApps.has(href)) {
+      const testing = html.match(/<section class="case-section" id="testing">([\s\S]*?)<\/section>/)?.[1];
+      assert(testing?.split('<a ')[0].includes('in Korean'), 'Label the apps before their links.');
+    } else {
+      assert(body.includes('Korean'), 'Missing visible language hint in ' + file);
+    }
   }
 }
 

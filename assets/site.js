@@ -30,6 +30,32 @@ function keepLanguage(root) {
   }
 }
 
+// Several cards can fit on a tall screen. Keep the destination of a jump, even when
+// the bottom of the page prevents the browser from aligning it under the header.
+function visibleProjectId(anchor) {
+  if (window.scrollY <= 1) return '';
+  const root = document.documentElement;
+  const cards = document.querySelectorAll('.project-summary');
+  const top = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+  if (Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight) {
+    if (anchor?.matches('.project-summary') && anchor.getBoundingClientRect().top >= top - 1) return anchor.id;
+    return cards[cards.length - 1]?.id || '';
+  }
+
+  const center = (top + root.clientHeight) / 2;
+  let id = '', nearest = Infinity;
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect();
+    if (Math.abs(rect.top - top) <= 1) return card.id;
+    const distance = Math.abs((rect.top + rect.bottom) / 2 - center);
+    if (distance < nearest) {
+      nearest = distance;
+      id = card.id;
+    }
+  }
+  return id;
+}
+
 function syncLanguageSwitch() {
   const link = document.querySelector('.language-switch');
   if (!link) return;
@@ -39,9 +65,10 @@ function syncLanguageSwitch() {
   // A reader can scroll away from a deep link without changing the address bar.
   const current = document.querySelector('.case-toc a[aria-current="location"]');
   const anchor = document.getElementById(location.hash.slice(1));
-  if (current) target.hash = current.hash;
+  if (document.body.dataset.view === 'projects') target.hash = visibleProjectId(anchor);
+  else if (current) target.hash = current.hash;
   else if (anchor && !anchor.matches('.case-section')) target.hash = location.hash;
-  link.href = target.href;
+  if (link.href !== target.href) link.href = target.href;
 }
 
 let coverLifetime;
@@ -169,6 +196,7 @@ function addSectionCopy(section) {
       });
       field.focus({ preventScroll: true });
       field.select();
+      field.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       status.textContent = english ? 'Copy manually' : '직접 복사해 주세요';
     } finally {
       copying = false;
@@ -261,7 +289,10 @@ function enableCaseContents() {
   }
 
   function markReadingPosition() {
-    if (!sections.length) return;
+    if (!sections.length) {
+      if (document.body.dataset.view === 'projects') syncLanguageSwitch();
+      return;
+    }
     const root = document.documentElement;
     // A short final section may never reach the reading line.
     const atBottom = window.scrollY > 0 && Math.ceil(window.scrollY + root.clientHeight) >= root.scrollHeight;
@@ -279,7 +310,7 @@ function enableCaseContents() {
   }
 
   function measureReadingLine() {
-    if (!sections.length) return;
+    if (!sections.length) return markReadingPosition();
     // Read the upper third, including anchors below the sticky header and compact menu.
     const padding = getComputedStyle(document.documentElement).scrollPaddingTop;
     const margin = getComputedStyle(sections[0].section).scrollMarginTop;
@@ -445,16 +476,19 @@ function enableNavigation() {
     }
   }
 
+  function rememberDeparture(link) {
+    const position = readingPosition();
+    positions.set(entry, position);
+    if (!link) return;
+    // A new departure supersedes any older card, table of contents or image return target.
+    const { portfolioCard, portfolioScrollY, portfolioFigure, ...state } = history.state || {};
+    history.replaceState({ ...state, portfolioReturnLink: navigationSource(link), portfolioPosition: position }, '');
+  }
+
   async function navigate(url, fromHistory, link) {
     pending?.abort();
     const path = pagePath(url.pathname);
-    const position = readingPosition();
-    positions.set(entry, position);
-    if (link && url.href !== location.href) {
-      // Back can reach this entry after another page reloads and clears the positions map.
-      const { portfolioCard, portfolioScrollY, portfolioFigure, ...state } = history.state || {};
-      history.replaceState({ ...state, portfolioReturnLink: navigationSource(link), portfolioPosition: position }, '');
-    }
+    rememberDeparture(url.href !== location.href ? link : null);
     if (displayed === path) {
       activateEntry(url, fromHistory);
       return;
@@ -551,6 +585,16 @@ function enableNavigation() {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+    if (link.classList.contains('language-switch')) {
+      // Focusing a sticky link can scroll the document. Save the destination before
+      // measuring the reading position, which may update the language link itself.
+      event.preventDefault();
+      const target = link.href;
+      pending?.abort();
+      rememberDeparture(link);
+      location.assign(target);
+      return;
+    }
     if (link.classList.contains('figure-image')) {
       // The original is a separate document. Keep the image's place in this history entry for Back.
       const portfolioFigure = linkPosition(link);
