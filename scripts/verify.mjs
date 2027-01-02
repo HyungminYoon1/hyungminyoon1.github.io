@@ -54,6 +54,9 @@ for (const file of publicFiles) {
   assert(text.includes('<meta charset="UTF-8">'), `Missing encoding: ${file}`);
   assert(text.includes('http-equiv="Content-Security-Policy"'), `Missing static-host CSP: ${file}`);
   assert(text.includes('name="referrer" content="no-referrer"'), `Missing referrer policy: ${file}`);
+  for (const [link] of text.matchAll(/<a class="language-switch"[^>]*>/g)) {
+    assert(link.includes('tabindex="0"'), 'Keep language links in the keyboard tab order: ' + file);
+  }
   if (file === '404.html') {
     assert(text.includes('<meta name="robots" content="noindex">'), 'Do not index the error page.');
     const main = text.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];

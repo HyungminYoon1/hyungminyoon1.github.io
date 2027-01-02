@@ -25,7 +25,11 @@ p { margin-bottom: 1.1em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--ink); color: #fff; padding: 10px 20px; }
 .skip-link:focus { top: 8px; }
-.site-header { position: sticky; top: 0; z-index: 10; background: #fafaf9; border-bottom: 1px solid var(--line); }
+/* Focusing a sticky header link can scroll the article behind it. */
+@media screen {
+  body:not([data-view="cover"]) { padding-top: calc(var(--header-height) + 1px); }
+}
+.site-header { position: fixed; inset: 0 0 auto; z-index: 10; background: #fafaf9; border-bottom: 1px solid var(--line); }
 .header-inner { height: var(--header-height); display: flex; align-items: center; gap: clamp(20px, 2.5vw, 32px); }
 .brand { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; color: var(--ink); font-size: 18px; font-weight: 650; line-height: 1; letter-spacing: -.045em; text-decoration: none; }
 .brand-mark { display: block; width: 35px; height: 35px; }
@@ -62,7 +66,7 @@ html[lang="en"] .case-heading h1 { text-wrap: balance; }
   .site-nav a:hover { color: var(--ink); }
   .site-nav a:hover::after { content: ""; }
 }
-body[data-view="cover"] .site-header { position: absolute; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(6,13,23,.87), rgba(6,13,23,.55) 65%, transparent); border: 0; }
+body[data-view="cover"] .site-header { position: absolute; background: linear-gradient(to bottom, rgba(6,13,23,.87), rgba(6,13,23,.55) 65%, transparent); border: 0; }
 body[data-view="cover"] .language-picker { color: #fff; }
 body[data-view="cover"] :is(.brand, .site-nav a) { color: #f6f8fb; }
 body[data-view="cover"] :is(.language-picker [aria-current], .language-switch:hover) { color: #a6e1ff; }
